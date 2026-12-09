@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>КОНТУР × Хлеб & Соль — Коммерческое предложение</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-outer: #0E0C0B;
+      --paper: #F6F0E6;
+      --paper-card: #FFFDF9;
+      --dark: #191411;
+      --dark-card: #241D18;
+      --ink: #181310;
+      --muted: #665B52;
+      --accent: #C74623;
+      --amber: #D98A32;
+      --green: #1B7A4B;
+      --line: #DFD5C7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-outer); color: var(--ink);
+      font-family: 'Manrope', system-ui, sans-serif;
+      height: 100vh; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .stage {
+      width: min(100vw, calc(100vh * 16 / 9));
+      aspect-ratio: 16 / 9;
+      position: relative; overflow: hidden;
+      background: var(--paper);
+      box-shadow: 0 36px 90px rgba(0,0,0,0.6);
+    }
+    .slide {
+      position: absolute; inset: 0 0 56px 0;
+      padding: 46px 68px 40px;
+      display: none; flex-direction: column; justify-content: space-between;
+      animation: fadeSlide .28s ease;
+    }
+    .slide.active { display: flex; }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateX(14px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .slide.dark { background: var(--dark); color: #F6F0E6; }
+    .slide.dark .muted { color: #B4A69A; }
+    .slide.dark .top-bar { border-bottom-color: rgba(255,255,255,0.12); color: #B4A69A; }
+
+    .top-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 16px; border-bottom: 1px solid var(--line);
+      font-size: 12px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase;
+      color: var(--muted);
+    }
+    .brand { color: var(--accent); display: inline-flex; align-items: center; gap: 10px; }
+    .brand-sq { width: 10px; height: 10px; background: var(--accent); display: inline-block; }
+    .serif { font-family: 'Cormorant Garamond', Georgia, serif; }
+    .muted { color: var(--muted); }
+    .accent { color: var(--accent); }
+    .green { color: var(--green); }
+    h2 { font-size: 46px; line-height: 1.04; letter-spacing: -0.025em; font-weight: 800; }
+
+    /* Slide 1 Split Cover */
+    .cover-slide { padding: 0 !important; display: none; }
+    .cover-slide.active { display: grid; grid-template-columns: 1.15fr 0.85fr; }
+    .cover-left {
+      padding: 50px 64px 44px; display: flex; flex-direction: column; justify-content: space-between;
+      background: var(--paper);
+    }
+    .cover-title { font-size: 74px; line-height: 0.96; font-weight: 800; letter-spacing: -0.03em; margin: 22px 0; }
+    .cover-title em { font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 700; color: var(--accent); }
+    .cover-right {
+      background: var(--dark); color: #F6F0E6; padding: 50px 54px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      border-left: 3px solid var(--accent);
+      background-image: radial-gradient(circle at 80% 15%, rgba(199,70,35,0.22), transparent 55%);
+    }
+    .cover-stat-box {
+      border-top: 1px solid rgba(255,255,255,0.14); padding-top: 20px; margin-top: 20px;
+    }
+    .cs-big { font-size: 56px; font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
+
+    /* Reusable grids */
+    .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+    .g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+    .card {
+      background: var(--paper-card); border: 1px solid var(--line); padding: 26px;
+    }
+    .dark-box { background: var(--dark); color: #F6F0E6; padding: 28px; }
+    .dark-box .muted { color: #B4A69A; }
+    .big { font-size: 52px; font-weight: 800; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+
+    .bullet { list-style: none; display: grid; gap: 10px; font-size: 15px; margin-top: 12px; }
+    .bullet li { padding-left: 18px; position: relative; }
+    .bullet li::before { content: "—"; position: absolute; left: 0; color: var(--accent); font-weight: 800; }
+
+    /* Interactive Finance Slider on Slide 5 */
+    .calc-panel {
+      background: var(--dark-card); border: 1px solid rgba(255,255,255,0.12);
+      padding: 26px 28px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    input[type="range"] {
+      width: 100%; accent-color: var(--accent); cursor: pointer; height: 6px; margin: 12px 0;
+    }
+
+    /* Tariff Toggle */
+    .pay-toggle {
+      display: inline-flex; border: 1px solid var(--line); background: var(--paper-card);
+    }
+    .pt-btn {
+      padding: 8px 16px; border: none; background: transparent; font-size: 12px; font-weight: 700;
+      cursor: pointer; color: var(--muted);
+    }
+    .pt-btn.active { background: var(--dark); color: #F6F0E6; }
+
+    /* TOC Overlay */
+    .toc-modal {
+      position: absolute; inset: 0 0 56px 0; background: rgba(25, 20, 17, 0.96);
+      z-index: 30; padding: 54px 72px; display: none; flex-direction: column; justify-content: center;
+      color: #F6F0E6;
+    }
+    .toc-modal.open { display: flex; }
+    .toc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 28px; }
+    .toc-item {
+      border: 1px solid rgba(255,255,255,0.16); padding: 22px; text-align: left;
+      background: rgba(255,255,255,0.03); color: #F6F0E6; cursor: pointer; transition: all .2s;
+    }
+    .toc-item:hover, .toc-item.active { border-color: var(--accent); background: rgba(199,70,35,0.16); }
+
+    /* Controls */
+    .controls {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 56px;
+      background: #14100E; border-top: 1px solid rgba(255,255,255,0.1);
+      padding: 0 36px; display: flex; align-items: center; justify-content: space-between; color: #F6F0E6;
+    }
+    .prog-row { display: flex; gap: 6px; flex: 1; max-width: 520px; margin: 0 28px; }
+    .prog-seg {
+      flex: 1; height: 5px; background: rgba(255,255,255,0.16); border: none; cursor: pointer; transition: background .2s;
+    }
+    .prog-seg.done { background: rgba(199,70,35,0.5); }
+    .prog-seg.active { background: var(--accent); }
+    .ctrl-btns { display: flex; gap: 10px; align-items: center; }
+    .c-btn {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.16);
+      color: #F6F0E6; padding: 7px 14px; font-size: 12px; font-weight: 700; cursor: pointer; transition: all .18s;
+    }
+    .c-btn:hover { background: var(--accent); border-color: var(--accent); }
+
+    @media print {
+      body { height: auto; overflow: visible; background: #fff; display: block; }
+      .stage { width: 100%; aspect-ratio: auto; box-shadow: none; overflow: visible; }
+      .slide { position: relative; inset: auto; display: flex !important; page-break-after: always; height: 100vh; animation: none; }
+      .cover-slide { display: grid !important; }
+      .controls, .toc-modal { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <!-- SLIDE 1: EDITORIAL SPLIT COVER -->
+    <section class="slide cover-slide active">
+      <div class="cover-left">
+        <div class="top-bar" style="border-bottom:1px solid var(--line);">
+          <span class="brand"><span class="brand-sq"></span>КОНТУР · FOODTECH</span>
+          <span>КП · ДЕКАБРЬ 2026</span>
+        </div>
+        <div>
+          <div style="font-size:13px; font-weight:800; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted);">
+            Для сети пекарен «Хлеб &amp; Соль» · 14 точек → 15-я на Патриарших
+          </div>
+          <h1 class="cover-title">Вернём <em>маржу</em><br />с агрегаторов<br />за 90 дней</h1>
+          <p class="muted" style="font-size:18px; max-width:540px; line-height:1.5;">
+            Переключаем 40–45% доставки из Яндекс Еды и Деливери в ваш собственный Telegram Mini App с живой интеграцией iiko и оплатой СБП в два клика.
+          </p>
+        </div>
+        <div style="display:flex; gap:36px; border-top:1px solid var(--line); padding-top:20px; font-size:13px;">
+          <div><strong style="display:block; font-size:18px;">10 дней</strong><span class="muted">до первого прототипа</span></div>
+          <div><strong style="display:block; font-size:18px;">1,5–2 мес</strong><span class="muted">окупаемость проекта</span></div>
+          <div><strong style="display:block; font-size:18px;">18 400</strong><span class="muted">гостей в вашей базе iiko</span></div>
+        </div>
+      </div>
+
+      <div class="cover-right">
+        <div style="font-size:12px; letter-spacing:0.16em; text-transform:uppercase; color:#D98A32; font-weight:800;">
+          Экономика предложения на одном экране
+        </div>
+        <div>
+          <div style="font-size:14px; color:#B4A69A; margin-bottom:6px;">Сейчас уходит агрегаторам</div>
+          <div class="cs-big" style="color:#F87171;">19+ млн ₽</div>
+          <div style="font-size:14px; color:#B4A69A; margin-top:6px;">каждый год на комиссиях 28% и промо 4%</div>
+
+          <div class="cover-stat-box">
+            <div style="font-size:14px; color:#B4A69A; margin-bottom:6px;">Консервативный возврат прибыли</div>
+            <div class="cs-big" style="color:#4ADE80;">+600 000 ₽</div>
+            <div style="font-size:14px; color:#B4A69A; margin-top:6px;">чистого плюса ежемесячно к 4-му месяцу</div>
+          </div>
+
+          <div class="cover-stat-box">
+            <svg viewBox="0 0 380 86" width="100%" height="86">
+              <text x="0" y="14" fill="#B4A69A" font-size="11" font-weight="700">ДОЛЯ ПРЯМЫХ ЗАКАЗОВ</text>
+              <rect x="0" y="24" width="380" height="16" fill="rgba(255,255,255,0.08)"/>
+              <rect x="0" y="24" width="32" height="16" fill="#F87171"/>
+              <text x="40" y="36" fill="#F87171" font-size="11" font-weight="800">СЕЙЧАС: 8% (340/мес)</text>
+
+              <rect x="0" y="54" width="380" height="22" fill="rgba(255,255,255,0.08)"/>
+              <rect x="0" y="54" width="170" height="22" fill="#4ADE80"/>
+              <text x="180" y="69" fill="#4ADE80" font-size="12" font-weight="800">ЦЕЛЬ 90 ДНЕЙ: 40–45%</text>
+            </svg>
+          </div>
+        </div>
+        <div style="font-size:12px; color:#9E8F82;">Подготовил: Илья Громов, агентство «КОНТУР»</div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: DIAGNOSIS -->
+    <section class="slide">
+      <div class="top-bar"><span>02 · ДИАГНОЗ БИЗНЕСА</span><span class="brand"><span class="brand-sq"></span>ХЛЕБ &amp; СОЛЬ</span></div>
+      <div>
+        <h2>Агрегаторы и списания забирают <span class="accent">~2,01 млн ₽ в месяц</span></h2>
+        <p class="muted" style="font-size:17px; margin-top:8px;">4 200 заказов/мес через Яндекс Еду и Деливери при чеке 1 180 ₽ дают оборот 4,96 млн ₽ — но 378 ₽ с каждого заказа уходит платформам.</p>
+      </div>
+      <div class="g2" style="grid-template-columns: 1.05fr 1fr; align-items:stretch;">
+        <div class="dark-box" style="background:var(--accent); display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <div style="font-size:12px; letter-spacing:0.15em; text-transform:uppercase; font-weight:800; opacity:0.85;">Главная утечка маржи</div>
+            <div class="big" style="font-size:66px; margin:16px 0 8px;">1,59 млн ₽</div>
+            <div style="font-size:18px; font-weight:600;">ежемесячно на комиссию (28%) и промо (4%)</div>
+          </div>
+          <div>
+            <div style="height:14px; background:rgba(0,0,0,0.22); display:flex; margin-bottom:10px;">
+              <div style="width:28%; background:#FFFDF9;"></div>
+              <div style="width:4%; background:#FDE68A;"></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:13px; opacity:0.92;">
+              <span>32% с каждого заказа (378 ₽ из 1 180 ₽)</span>
+              <strong>&gt; 19 млн ₽ / год</strong>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:grid; gap:14px;">
+          <div class="card" style="display:grid; grid-template-columns:150px 1fr; gap:20px; align-items:center;">
+            <div class="big accent" style="font-size:42px;">&lt; 8%</div>
+            <div><strong>Собственная доставка (340 заказов/мес)</strong><div class="muted" style="font-size:14px; margin-top:4px;">Старый сайт на Тильде 2020 года грузится 7 секунд, корзина слетает, нет СБП и бонусов.</div></div>
+          </div>
+          <div class="card" style="display:grid; grid-template-columns:150px 1fr; gap:20px; align-items:center;">
+            <div class="big" style="font-size:42px;">18 400</div>
+            <div><strong>Спящая база контактов в iiko</strong><div class="muted" style="font-size:14px; margin-top:4px;">Телефоны офлайн-гостей уже есть, но последняя рассылка была перед Новым годом в 2024.</div></div>
+          </div>
+          <div class="card" style="display:grid; grid-template-columns:150px 1fr; gap:20px; align-items:center;">
+            <div class="big accent" style="font-size:42px;">420 тыс.</div>
+            <div><strong>Списания выпечки каждый месяц</strong><div class="muted" style="font-size:14px; margin-top:4px;">До 11% дневной витрины списывается из-за просадки спроса с 11:00 до 15:00.</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="muted" style="font-size:13px;">Средний чек в зале — 640 ₽, на доставке — 1 180 ₽. Гости уже любят продукт — нужно переключить канал заказа.</div>
+    </section>
+
+    <!-- SLIDE 3: ARCHITECTURE -->
+    <section class="slide">
+      <div class="top-bar"><span>03 · АРХИТЕКТУРА ПЕРЕТОКА</span><span class="brand"><span class="brand-sq"></span>КОНТУР</span></div>
+      <div>
+        <h2>Четыре шага, как гость уходит от агрегатора к вам</h2>
+        <p class="muted" style="font-size:17px; margin-top:6px;">Без установки тяжёлого приложения — вход в один клик прямо в Telegram и оплата через СБП.</p>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 38px 1fr 38px 1fr 38px 1fr; align-items:stretch; gap:0;">
+        <div class="card" style="padding:28px; display:flex; flex-direction:column; justify-content:space-between; min-height:290px;">
+          <div>
+            <div style="font-size:12px; font-weight:800; letter-spacing:0.12em; color:var(--accent); margin-bottom:14px;">01 · ПЕРЕХВАТ НА ПАКЕТЕ</div>
+            <h3 style="font-size:28px; line-height:1.1; margin-bottom:14px;">4 200 заказов/мес</h3>
+            <p class="muted" style="font-size:15px;">Наклейка и вкладыш в каждый пакет Яндекс Еды и Деливери.</p>
+          </div>
+          <div style="margin-top:18px; padding-top:14px; border-top:1px solid var(--line); font-weight:800; font-size:14px;">
+            «Свежий круассан + 15% за прямой заказ»
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:center; font-size:26px; font-weight:800; color:var(--accent);">→</div>
+
+        <div class="dark-box" style="padding:28px; display:flex; flex-direction:column; justify-content:space-between; min-height:290px;">
+          <div>
+            <div style="font-size:12px; font-weight:800; letter-spacing:0.12em; color:#D98A32; margin-bottom:14px;">02 · БЫСТРАЯ ВИТРИНА</div>
+            <h3 style="font-size:28px; line-height:1.1; margin-bottom:14px;">Telegram Mini App</h3>
+            <ul class="bullet muted" style="font-size:14px;">
+              <li>Вход по номеру за 3 сек</li>
+              <li>Оплата СБП в 2 клика</li>
+              <li>Живые стоп-листы из iiko</li>
+            </ul>
+          </div>
+          <div style="margin-top:18px; padding-top:14px; border-top:1px solid rgba(255,255,255,0.14); font-weight:800; font-size:14px; color:#4ADE80;">
+            + быстрый мобильный сайт
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:center; font-size:26px; font-weight:800; color:var(--accent);">→</div>
+
+        <div class="card" style="padding:28px; display:flex; flex-direction:column; justify-content:space-between; min-height:290px;">
+          <div>
+            <div style="font-size:12px; font-weight:800; letter-spacing:0.12em; color:var(--green); margin-bottom:14px;">03 · ВОЗВРАТ И ВИТРИНА</div>
+            <h3 style="font-size:28px; line-height:1.1; margin-bottom:14px;">Кэшбэк 7% + Боксы</h3>
+            <ul class="bullet muted" style="font-size:14px;">
+              <li>Триггеры по базе 18 400 гостей</li>
+              <li>«Тёплый хлеб в 400 м от вас»</li>
+              <li>Обеденные боксы 12:00–15:00</li>
+            </ul>
+          </div>
+          <div style="margin-top:18px; padding-top:14px; border-top:1px solid var(--line); font-weight:800; font-size:14px; color:var(--green);">
+            Списания: 11% → 4–5%
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:center; font-size:26px; font-weight:800; color:var(--green);">→</div>
+
+        <div style="background:var(--green); color:#fff; padding:28px; display:flex; flex-direction:column; justify-content:space-between; min-height:290px;">
+          <div>
+            <div style="font-size:12px; font-weight:800; letter-spacing:0.12em; color:#BBF7D0; margin-bottom:14px;">04 · ИТОГ ЗА 90 ДНЕЙ</div>
+            <div class="big" style="font-size:52px; margin-bottom:10px;">40–45%</div>
+            <div style="font-size:18px; font-weight:800;">прямых заказов</div>
+          </div>
+          <div style="margin-top:18px; padding-top:14px; border-top:1px solid rgba(255,255,255,0.22); font-size:14px; color:#DCFCE7;">
+            1 800–2 000 заказов/мес без 32% комиссии агрегаторов
+          </div>
+        </div>
+      </div>
+      <div class="g3">
+        <div class="card" style="padding:18px 22px;"><strong>Интеграция с iiko:</strong><span class="muted" style="font-size:14px;"> меню, цены и остатки обновляются автоматически без ручного труда кассиров.</span></div>
+        <div class="card" style="padding:18px 22px;"><strong>Бонусы вместо скидок:</strong><span class="muted" style="font-size:14px;"> 7% кэшбэка возвращают гостя за вторым заказом, не убивая маржу.</span></div>
+        <div class="card" style="padding:18px 22px;"><strong>Геотаргет 1,5 км:</strong><span class="muted" style="font-size:14px;"> приводим новых соседей вокруг каждой из 14 пекарен напрямую в Mini App.</span></div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: 90-DAY ROADMAP -->
+    <section class="slide">
+      <div class="top-bar"><span>04 · ДОРОЖНАЯ КАРТА НА 90 ДНЕЙ</span><span class="brand"><span class="brand-sq"></span>ПОЭТАПНЫЙ ЗАПУСК</span></div>
+      <div>
+        <h2>Первый переток — уже в первый месяц</h2>
+        <p class="muted" style="font-size:17px; margin-top:6px;">Чёткий график из трёх спринтов по 30 дней с измеримой точкой контроля на каждом этапе.</p>
+      </div>
+      <div class="g3" style="align-items:stretch;">
+        <div class="card" style="display:flex; flex-direction:column; justify-content:space-between; border-top:4px solid var(--accent);">
+          <div>
+            <div style="font-size:12px; font-weight:800; color:var(--accent); letter-spacing:0.12em;">ЭТАП 1 · ДНИ 1–30</div>
+            <h3 style="font-size:24px; margin:8px 0 10px;">Быстрый фундамент</h3>
+            <ul class="bullet muted">
+              <li>Запуск Telegram Mini App и быстрого мобильного веб-заказа</li>
+              <li>Авторизация по номеру + оплата СБП в 2 клика</li>
+              <li>Живая связка с iiko (меню и стоп-листы)</li>
+              <li>Вкладыши и стикеры на пакеты агрегаторов</li>
+            </ul>
+          </div>
+          <div style="margin-top:20px; padding:12px 14px; background:var(--bg); font-weight:800; font-size:13px;">
+            KPI: переток первых 20–25% клиентов
+          </div>
+        </div>
+
+        <div class="card" style="display:flex; flex-direction:column; justify-content:space-between; border-top:4px solid var(--amber);">
+          <div>
+            <div style="font-size:12px; font-weight:800; color:var(--amber); letter-spacing:0.12em;">ЭТАП 2 · ДНИ 31–60</div>
+            <h3 style="font-size:24px; margin:8px 0 10px;">Возвраты и дневной спрос</h3>
+            <ul class="bullet muted">
+              <li>Запуск кэшбэк-бонусов 7% вместо ручных скидок</li>
+              <li>Реанимация базы iiko (18 400 гостей) триггерами в Telegram и SMS</li>
+              <li>«Обеденные боксы» 12:00–15:00 по предзаказу (−20%)</li>
+            </ul>
+          </div>
+          <div style="margin-top:20px; padding:12px 14px; background:var(--bg); font-weight:800; font-size:13px;">
+            KPI: списания падают с 11% до 4–5%
+          </div>
+        </div>
+
+        <div class="card" style="display:flex; flex-direction:column; justify-content:space-between; border-top:4px solid var(--green);">
+          <div>
+            <div style="font-size:12px; font-weight:800; color:var(--green); letter-spacing:0.12em;">ЭТАП 3 · ДНИ 61–90</div>
+            <h3 style="font-size:24px; margin:8px 0 10px;">Масштаб и аналитика</h3>
+            <ul class="bullet muted">
+              <li>Сквозной дашборд собственника по каждой из 14 точек</li>
+              <li>Геотаргет в радиусе 1,5 км вокруг пекарен</li>
+              <li>Докрутка апсейла в корзине и повторных покупок</li>
+            </ul>
+          </div>
+          <div style="margin-top:20px; padding:12px 14px; background:#E6F4EC; color:var(--green); font-weight:800; font-size:13px;">
+            KPI: 40–45% прямых заказов (1 800–2 000/мес)
+          </div>
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; font-size:11px; font-weight:800; color:var(--muted);">
+        <div><div style="height:6px; background:var(--accent); margin-bottom:6px;"></div>ДЕНЬ 10 — ПЕРВЫЙ КЛИКАБЕЛЬНЫЙ ПРОТОТИП</div>
+        <div><div style="height:6px; background:var(--amber); margin-bottom:6px;"></div>ДЕНЬ 45 — ПЕРВАЯ ВОЛНА ПО БАЗЕ 18 400</div>
+        <div><div style="height:6px; background:var(--green); margin-bottom:6px;"></div>ДЕНЬ 90 — ВЫХОД НА +600 ТЫС. ₽/МЕС</div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: INTERACTIVE FINANCE MODEL -->
+    <section class="slide dark">
+      <div class="top-bar"><span>05 · ФИНАНСОВАЯ МОДЕЛЬ И ОКУПАЕМОСТЬ</span><span class="brand"><span class="brand-sq"></span>ИНТЕРАКТИВНЫЙ РАСЧЁТ</span></div>
+      <div>
+        <h2>Консервативный плюс к 4-му месяцу: <span style="color:#4ADE80;" id="finHeadline">+600 000 ₽/мес</span></h2>
+        <p class="muted" style="font-size:16px; margin-top:6px;">Двигайте ползунок ниже, чтобы проверить экономику при разном объёме переведённых заказов.</p>
+      </div>
+      <div class="g2" style="grid-template-columns:1.15fr 0.85fr; align-items:stretch;">
+        <div class="calc-panel">
+          <div>
+            <div style="font-size:12px; text-transform:uppercase; letter-spacing:0.14em; color:#D98A32; font-weight:800; margin-bottom:14px;">
+              Структура дополнительной прибыли (в месяц)
+            </div>
+            <svg id="waterfallSvg" viewBox="0 0 680 280" style="width:100%; height:290px; display:block;"></svg>
+          </div>
+          <div style="border-top:1px solid rgba(255,255,255,0.12); padding-top:16px;">
+            <div style="display:flex; justify-content:space-between; font-size:14px; font-weight:700;">
+              <span>Переводим заказов с агрегаторов в месяц:</span>
+              <span style="color:#4ADE80;" id="sliderOrdersLbl">1 700 заказов (40%)</span>
+            </div>
+            <input type="range" id="ordersSlider" min="850" max="2300" step="50" value="1700" />
+            <div style="display:flex; justify-content:space-between; font-size:11px; color:#9E8F82;">
+              <span>Пессимистично (850)</span>
+              <span>Базовый план (1 700)</span>
+              <span>Максимум (2 300)</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:grid; gap:14px;">
+          <div class="calc-panel" style="padding:22px 26px;">
+            <div class="muted" style="font-size:13px;">Чистая экономия на доставке</div>
+            <div class="big" style="color:#4ADE80; font-size:44px; margin:6px 0;" id="finDelivery">+410 000 ₽</div>
+            <div class="muted" style="font-size:13px;" id="finDeliveryNote">540 000 ₽ комиссий минус 130 000 ₽ курьерка и СБП</div>
+          </div>
+          <div class="calc-panel" style="padding:22px 26px;">
+            <div class="muted" style="font-size:13px;">Экономия на списаниях (обеденные боксы)</div>
+            <div class="big" style="color:#FBBF24; font-size:44px; margin:6px 0;">+190 000 ₽</div>
+            <div class="muted" style="font-size:13px;">Снижение дневных списаний с 11% до 4–5%</div>
+          </div>
+          <div class="calc-panel" style="padding:22px 26px; background:rgba(74,222,128,0.1); border-color:rgba(74,222,128,0.35);">
+            <div style="display:flex; justify-content:space-between; align-items:baseline;">
+              <div>
+                <div style="font-size:12px; color:#BBF7D0; font-weight:700;">ОКУПАЕМОСТЬ ПАКЕТА «РОСТ»</div>
+                <div style="font-size:32px; font-weight:800; color:#4ADE80; margin-top:4px;" id="finPayback">~1,6 мес</div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-size:12px; color:#BBF7D0; font-weight:700;">ЗА ГОД</div>
+                <div style="font-size:26px; font-weight:800; color:#FFFDF9; margin-top:4px;" id="finYear">+7,2 млн ₽</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div></div>
+    </section>
+
+    <!-- SLIDE 6: CASES -->
+    <section class="slide">
+      <div class="top-bar"><span>06 · ПОДТВЕРЖДЁННЫЕ КЕЙСЫ</span><span class="brand"><span class="brand-sq"></span>ФУДТЕХ-ОПЫТ</span></div>
+      <div>
+        <h2>Похожие сети уже забрали маржу себе</h2>
+        <p class="muted" style="font-size:17px; margin-top:6px;">Три реальных проекта «КОНТУР» в кофейнях, кондитерских и бистро.</p>
+      </div>
+      <div class="g3" style="align-items:stretch;">
+        <article class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <div style="font-size:12px; font-weight:800; color:var(--accent); letter-spacing:0.12em;">9 ТОЧЕК · САНКТ-ПЕТЕРБУРГ</div>
+            <h3 style="font-size:26px; margin:8px 0 18px;">Сеть кофеен «Зерно и Пар»</h3>
+            <div class="big green" style="font-size:48px;">6% → 44%</div>
+            <div style="font-weight:700; margin:10px 0 8px;">Доля прямых заказов за 11 недель</div>
+          </div>
+          <div style="padding-top:16px; border-top:1px solid var(--line); font-size:14px;" class="muted">
+            Сэкономили <strong style="color:var(--ink);">3,8 млн ₽</strong> на комиссиях агрегаторов за первые полгода работы.
+          </div>
+        </article>
+
+        <article class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <div style="font-size:12px; font-weight:800; color:var(--accent); letter-spacing:0.12em;">6 ТОЧЕК · КАЗАНЬ</div>
+            <h3 style="font-size:26px; margin:8px 0 18px;">Кондитерская «Мука»</h3>
+            <div class="big green" style="font-size:48px;">+1 120</div>
+            <div style="font-weight:700; margin:10px 0 8px;">Повторных заказов/мес через Mini App</div>
+          </div>
+          <div style="padding-top:16px; border-top:1px solid var(--line); font-size:14px;" class="muted">
+            Дневные наборы срезали списания витрины с <strong style="color:var(--ink);">13% до 4,8%</strong>.
+          </div>
+        </article>
+
+        <article class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <div style="font-size:12px; font-weight:800; color:var(--accent); letter-spacing:0.12em;">МОСКВА</div>
+            <h3 style="font-size:26px; margin:8px 0 18px;">Бистро «Тёплый угол»</h3>
+            <div class="big green" style="font-size:48px;">+310 ₽</div>
+            <div style="font-weight:700; margin:10px 0 8px;">Рост среднего чека (980 → 1 290 ₽)</div>
+          </div>
+          <div style="padding-top:16px; border-top:1px solid var(--line); font-size:14px;" class="muted">
+            Перевели <strong style="color:var(--ink);">38% базы</strong> из агрегаторов на СБП-доставку за 60 дней.
+          </div>
+        </article>
+      </div>
+      <div></div>
+    </section>
+
+    <!-- SLIDE 7: TARIFFS -->
+    <section class="slide">
+      <div class="top-bar"><span>07 · ТАРИФЫ И ГАРАНТИЯ</span><span class="brand"><span class="brand-sq"></span>ВЫБОР ПАКЕТА</span></div>
+      <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:20px;">
+        <div>
+          <h2>Три формата работы</h2>
+          <p class="muted" style="font-size:16px; margin-top:4px;">Средний пакет закрывает и запуск витрины, и реальный возврат базы с гарантией результата.</p>
+        </div>
+        <div class="pay-toggle" id="payToggle">
+          <button class="pt-btn active" data-mode="full">Оплата целиком</button>
+          <button class="pt-btn" data-mode="split">Помесячно (×3)</button>
+        </div>
+      </div>
+
+      <div class="g3" style="align-items:stretch;">
+        <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <div style="font-size:12px; font-weight:800; color:var(--muted); letter-spacing:0.12em;">30 ДНЕЙ · БЫСТРЫЙ ТЕСТ</div>
+            <h3 style="font-size:26px; margin:6px 0 12px;">Старт</h3>
+            <div class="big" style="font-size:40px; margin-bottom:14px;">220 000 ₽</div>
+            <ul class="bullet muted" style="font-size:14px;">
+              <li>Telegram Mini App под ваш бренд</li>
+              <li>Интеграция с iiko + оплата СБП</li>
+              <li>Дизайн вкладышей в пакеты агрегаторов</li>
+            </ul>
+          </div>
+          <div class="muted" style="font-size:12px; padding-top:14px; border-top:1px solid var(--line);">Без CRM-рассылок и геотаргета</div>
+        </div>
+
+        <div class="dark-box" style="display:flex; flex-direction:column; justify-content:space-between; border:2px solid var(--accent);">
+          <div>
+            <div style="font-size:12px; font-weight:800; color:#F59E0B; letter-spacing:0.14em;">★ РЕКОМЕНДУЕМ · 90 ДНЕЙ</div>
+            <h3 style="font-size:28px; margin:6px 0 12px;">Рост под ключ</h3>
+            <div class="big" style="font-size:44px; color:#FFFDF9;" id="growthPrice">390 000 ₽</div>
+            <div class="muted" style="font-size:13px; margin:4px 0 14px;" id="growthSub">или 130 000 ₽ × 3 месяца</div>
+            <ul class="bullet" style="font-size:14px; color:#EDE6DC;">
+              <li>Mini App + мобильный сайт + iiko + СБП</li>
+              <li>Кэшбэк 7% и реанимация базы 18 400 гостей</li>
+              <li>Запуск обеденных боксов и геотаргет 14 точек</li>
+              <li>Дашборд аналитики для собственника</li>
+            </ul>
+          </div>
+          <div style="margin-top:16px; padding:12px 14px; background:rgba(74,222,128,0.14); border-left:3px solid #4ADE80; font-size:12px; color:#BBF7D0;">
+            <strong style="color:#4ADE80;">Гарантия в договоре:</strong> ниже 30% прямых заказов за 90 дней — 4-й месяц ведём бесплатно.
+          </div>
+        </div>
+
+        <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <div style="font-size:12px; font-weight:800; color:var(--muted); letter-spacing:0.12em;">90 ДНЕЙ + 3 МЕС СОПРОВОЖДЕНИЯ</div>
+            <h3 style="font-size:26px; margin:6px 0 12px;">Партнёрство Enterprise</h3>
+            <div class="big" style="font-size:40px; margin-bottom:14px;">590 000 ₽</div>
+            <ul class="bullet muted" style="font-size:14px;">
+              <li>Всё из тарифа «Рост под ключ»</li>
+              <li>Нативная PWA-витрина и спецзапуск 15-й точки</li>
+              <li>Фотосъёмка обновлённого меню</li>
+              <li>Выделенный продакт и еженедельная юнит-экономика</li>
+            </ul>
+          </div>
+          <div class="muted" style="font-size:12px; padding-top:14px; border-top:1px solid var(--line);">Полное сопровождение 6 месяцев</div>
+        </div>
+      </div>
+      <div></div>
+    </section>
+
+    <!-- SLIDE 8: TEAM & CTA -->
+    <section class="slide dark">
+      <div class="top-bar"><span>08 · КОМАНДА И СТАРТ ПРОЕКТА</span><span class="brand"><span class="brand-sq"></span>КОНТУР</span></div>
+      <div class="g2" style="align-items:center;">
+        <div>
+          <h2 style="font-size:52px; margin-bottom:18px;">Стартуем в ближайший понедельник</h2>
+          <p class="muted" style="font-size:18px; line-height:1.5; margin-bottom:28px;">
+            Через 10 дней на созвоне вы сами оформите тестовый заказ в кликабельном прототипе Mini App с реальным меню «Хлеб &amp; Соль».
+          </p>
+          <div class="calc-panel" style="border-left:4px solid var(--accent);">
+            <div style="font-size:12px; letter-spacing:0.14em; color:#D98A32; font-weight:800;">ПРЯМОЙ КОНТАКТ</div>
+            <div style="font-size:28px; font-weight:800; margin:8px 0 6px;">Илья Громов</div>
+            <div class="muted" style="font-size:16px;">hello@kontur-agency.ru · @kontur_foodtech</div>
+            <div style="font-size:18px; font-weight:700; margin-top:6px; color:#FFFDF9;">+7 (495) 842-19-30</div>
+          </div>
+        </div>
+
+        <div class="calc-panel" style="gap:16px;">
+          <div style="font-size:12px; letter-spacing:0.14em; color:#4ADE80; font-weight:800;">ВЫДЕЛЕННАЯ КОМАНДА (5 СПЕЦИАЛИСТОВ)</div>
+          <div style="display:grid; gap:14px; margin-top:8px;">
+            <div style="border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:12px;">
+              <strong>Илья · Стратег и юнит-экономика</strong>
+              <div class="muted" style="font-size:14px;">8 лет в фудтехе, отвечает за окупаемость и KPI перетока</div>
+            </div>
+            <div style="border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:12px;">
+              <strong>Алина · Продуктовый дизайнер</strong>
+              <div class="muted" style="font-size:14px;">Проектирует быструю корзину Mini App, сайт и вкладыши</div>
+            </div>
+            <div style="border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:12px;">
+              <strong>2 Fullstack-разработчика</strong>
+              <div class="muted" style="font-size:14px;">Telegram Mini App, двусторонняя интеграция с iiko и СБП</div>
+            </div>
+            <div>
+              <strong>CRM-маркетолог</strong>
+              <div class="muted" style="font-size:14px;">Сегментация 18 400 контактов, триггеры и геотаргет 14 точек</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="muted" style="font-size:12px;">Агентство «КОНТУР» · Предложение для сети «Хлеб &amp; Соль» · Доступен экспорт в PDF через кнопку «Печать / PDF»</div>
+    </section>
+
+    <!-- TOC Modal -->
+    <div class="toc-modal" id="tocModal">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2 style="font-size:36px;">Оглавление презентации</h2>
+        <button class="c-btn" id="closeTocBtn">Закрыть (Esc)</button>
+      </div>
+      <div class="toc-grid" id="tocGrid"></div>
+    </div>
+
+    <!-- Controls -->
+    <div class="controls">
+      <div style="font-size:13px; font-weight:700; font-variant-numeric:tabular-nums;" id="slideCounter">01 / 08</div>
+      <div class="prog-row" id="progRow"></div>
+      <div class="ctrl-btns">
+        <button class="c-btn" id="tocBtn">Оглавление</button>
+        <button class="c-btn" id="prevBtn">← Назад</button>
+        <button class="c-btn" id="nextBtn">Вперёд →</button>
+        <button class="c-btn" onclick="window.print()">Печать / PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TITLES = [
+      'Обложка: возврат маржи',
+      'Диагноз потерь',
+      'Архитектура перетока',
+      'Дорожная карта 90 дней',
+      'Финансовая модель',
+      'Кейсы в фудтехе',
+      'Тарифы и гарантия',
+      'Команда и старт'
+    ];
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const progRow = document.getElementById('progRow');
+    const tocGrid = document.getElementById('tocGrid');
+    const tocModal = document.getElementById('tocModal');
+    let cur = 0;
+
+    TITLES.forEach((t, idx) => {
+      const seg = document.createElement('button');
+      seg.className = 'prog-seg';
+      seg.title = t;
+      seg.addEventListener('click', () => go(idx));
+      progRow.appendChild(seg);
+
+      const item = document.createElement('button');
+      item.className = 'toc-item';
+      item.innerHTML = `<div style="font-size:12px; color:#D98A32; font-weight:800; margin-bottom:8px;">0${idx + 1}</div><div style="font-size:16px; font-weight:700;">${t}</div>`;
+      item.addEventListener('click', () => { go(idx); tocModal.classList.remove('open'); });
+      tocGrid.appendChild(item);
+    });
+
+    function go(i) {
+      cur = (i + slides.length) % slides.length;
+      slides.forEach((s, idx) => s.classList.toggle('active', idx === cur));
+      Array.from(progRow.children).forEach((s, idx) => {
+        s.classList.toggle('active', idx === cur);
+        s.classList.toggle('done', idx < cur);
+      });
+      Array.from(tocGrid.children).forEach((el, idx) => el.classList.toggle('active', idx === cur));
+      document.getElementById('slideCounter').textContent = `0${cur + 1} / 0${slides.length}`;
+    }
+
+    document.getElementById('prevBtn').addEventListener('click', () => go(cur - 1));
+    document.getElementById('nextBtn').addEventListener('click', () => go(cur + 1));
+    document.getElementById('tocBtn').addEventListener('click', () => tocModal.classList.toggle('open'));
+    document.getElementById('closeTocBtn').addEventListener('click', () => tocModal.classList.remove('open'));
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') tocModal.classList.remove('open');
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); go(cur + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
+    });
+
+    // Interactive Slide 5 Finance Calculator
+    const fmt = (n) => Math.round(n).toLocaleString('ru-RU') + ' ₽';
+    function updateFinance() {
+      const orders = Number(document.getElementById('ordersSlider').value);
+      const share = Math.round(orders / 4200 * 100);
+      const commSaved = Math.round(orders * (540000 / 1700) / 1000) * 1000;
+      const courierCost = Math.round(orders * (130000 / 1700) / 1000) * 1000;
+      const netDelivery = commSaved - courierCost;
+      const wasteSaved = 190000;
+      const total = netDelivery + wasteSaved;
+      const payback = (390000 / total).toFixed(1).replace('.', ',');
+      const yearMln = (total * 12 / 1000000).toFixed(1).replace('.', ',');
+
+      document.getElementById('sliderOrdersLbl').textContent = `${orders.toLocaleString('ru-RU')} заказов (${share}%)`;
+      document.getElementById('finHeadline').textContent = `+${fmt(total)}/мес`;
+      document.getElementById('finDelivery').textContent = `+${fmt(netDelivery)}`;
+      document.getElementById('finDeliveryNote').textContent = `${fmt(commSaved)} комиссий минус ${fmt(courierCost)} курьерка и СБП`;
+      document.getElementById('finPayback').textContent = `~${payback} мес`;
+      document.getElementById('finYear').textContent = `+${yearMln} млн ₽`;
+
+      // Draw crisp full-width waterfall SVG with grid & connectors
+      const maxV = 900000;
+      const plotH = 195;
+      const base = 232;
+      const h = (v) => Math.round((v / maxV) * plotH);
+      const h1 = h(commSaved);
+      const h2 = h(courierCost);
+      const h3 = h(wasteSaved);
+      const h4 = h(total);
+      const y1 = base - h1;
+      const yNetDel = base - h(netDelivery);
+      const y4 = base - h4;
+
+      document.getElementById('waterfallSvg').innerHTML = `
+        <defs>
+          <pattern id="negHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="8" height="8" fill="#B91C1C"/>
+            <line x1="0" y1="0" x2="0" y2="8" stroke="rgba(255,255,255,0.28)" stroke-width="3"/>
+          </pattern>
+        </defs>
+        <line x1="48" y1="${base}" x2="660" y2="${base}" stroke="rgba(255,255,255,0.22)"/>
+        <line x1="48" y1="${base - h(300000)}" x2="660" y2="${base - h(300000)}" stroke="rgba(255,255,255,0.08)"/>
+        <line x1="48" y1="${base - h(600000)}" x2="660" y2="${base - h(600000)}" stroke="rgba(255,255,255,0.08)"/>
+        <line x1="48" y1="${base - h(900000)}" x2="660" y2="${base - h(900000)}" stroke="rgba(255,255,255,0.08)"/>
+        <text x="40" y="${base + 4}" fill="#9E8F82" font-size="11" text-anchor="end">0</text>
+        <text x="40" y="${base - h(300000) + 4}" fill="#9E8F82" font-size="11" text-anchor="end">300</text>
+        <text x="40" y="${base - h(600000) + 4}" fill="#9E8F82" font-size="11" text-anchor="end">600</text>
+        <text x="40" y="${base - h(900000) + 4}" fill="#9E8F82" font-size="11" text-anchor="end">900</text>
+
+        <!-- Connectors -->
+        <line x1="186" y1="${y1}" x2="218" y2="${y1}" stroke="rgba(255,255,255,0.35)" stroke-dasharray="4 4"/>
+        <line x1="336" y1="${yNetDel}" x2="368" y2="${yNetDel}" stroke="rgba(255,255,255,0.35)" stroke-dasharray="4 4"/>
+        <line x1="486" y1="${y4}" x2="518" y2="${y4}" stroke="rgba(255,255,255,0.35)" stroke-dasharray="4 4"/>
+
+        <!-- 1. Commissions saved -->
+        <rect x="68" y="${y1}" width="118" height="${h1}" fill="#22C55E"/>
+        <text x="127" y="${y1 - 10}" fill="#4ADE80" font-size="16" font-weight="800" text-anchor="middle">+${Math.round(commSaved/1000)}</text>
+        <text x="127" y="254" fill="#F6F0E6" font-size="13" font-weight="700" text-anchor="middle">Комиссии</text>
+        <text x="127" y="270" fill="#9E8F82" font-size="11" text-anchor="middle">экономия</text>
+
+        <!-- 2. Courier & SBP -->
+        <rect x="218" y="${y1}" width="118" height="${h2}" fill="url(#negHatch)"/>
+        <text x="277" y="${y1 - 10}" fill="#F87171" font-size="16" font-weight="800" text-anchor="middle">−${Math.round(courierCost/1000)}</text>
+        <text x="277" y="254" fill="#F6F0E6" font-size="13" font-weight="700" text-anchor="middle">Курьеры и СБП</text>
+        <text x="277" y="270" fill="#9E8F82" font-size="11" text-anchor="middle">расходы</text>
+
+        <!-- 3. Waste saved -->
+        <rect x="368" y="${y4}" width="118" height="${h3}" fill="#F59E0B"/>
+        <text x="427" y="${y4 - 10}" fill="#FBBF24" font-size="16" font-weight="800" text-anchor="middle">+190</text>
+        <text x="427" y="254" fill="#F6F0E6" font-size="13" font-weight="700" text-anchor="middle">Обеденные боксы</text>
+        <text x="427" y="270" fill="#9E8F82" font-size="11" text-anchor="middle">меньше списаний</text>
+
+        <!-- 4. Net total -->
+        <rect x="518" y="${y4}" width="122" height="${h4}" fill="#4ADE80"/>
+        <text x="579" y="${y4 - 10}" fill="#FFFDF9" font-size="17" font-weight="800" text-anchor="middle">+${Math.round(total/1000)} тыс.</text>
+        <text x="579" y="254" fill="#FFFDF9" font-size="13" font-weight="800" text-anchor="middle">Итого / мес</text>
+        <text x="579" y="270" fill="#BBF7D0" font-size="11" text-anchor="middle">чистая прибыль</text>
+      `;
+    }
+    document.getElementById('ordersSlider').addEventListener('input', updateFinance);
+
+    // Slide 7 Tariff toggle
+    document.getElementById('payToggle').addEventListener('click', (e) => {
+      const btn = e.target.closest('.pt-btn');
+      if (!btn) return;
+      document.querySelectorAll('.pt-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (btn.dataset.mode === 'split') {
+        document.getElementById('growthPrice').textContent = '130 000 ₽/мес';
+        document.getElementById('growthSub').textContent = '3 платежа по 130 000 ₽ (итого 390 000 ₽)';
+      } else {
+        document.getElementById('growthPrice').textContent = '390 000 ₽';
+        document.getElementById('growthSub').textContent = 'или 130 000 ₽ × 3 месяца';
+      }
+    });
+
+    go(0);
+    updateFinance();
+  </script>
+</body>
+</html>

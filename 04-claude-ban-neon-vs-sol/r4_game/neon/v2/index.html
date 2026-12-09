@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RICOCHET CORE — Аркадный рикошет-разрушитель</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@500;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #050914;
+      --panel: rgba(11, 18, 34, 0.84);
+      --line: rgba(56, 189, 248, 0.22);
+      --cyan: #38BDF8;
+      --mint: #34D399;
+      --rose: #FB7185;
+      --amber: #FBBF24;
+      --violet: #A78BFA;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    body {
+      background: radial-gradient(circle at 50% 18%, #10203E 0%, #050914 68%);
+      color: #F8FAFC;
+      font-family: 'Inter', system-ui, sans-serif;
+      height: 100vh; overflow: hidden;
+      display: flex; flex-direction: column;
+    }
+    .topbar {
+      height: 58px; padding: 0 32px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid rgba(56,189,248,0.16);
+      background: rgba(5, 9, 20, 0.75);
+    }
+    .brand {
+      font-family: 'Chakra Petch', sans-serif; font-size: 22px; font-weight: 700;
+      letter-spacing: 0.14em; display: flex; align-items: center; gap: 12px;
+    }
+    .brand-gem {
+      width: 14px; height: 14px; background: var(--cyan); transform: rotate(45deg);
+      box-shadow: 0 0 16px var(--cyan);
+    }
+    .top-badges { display: flex; gap: 12px; align-items: center; }
+    .status-pill {
+      padding: 5px 12px; border-radius: 999px; font-size: 11px; font-weight: 800;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      background: rgba(52,211,153,0.12); color: var(--mint); border: 1px solid rgba(52,211,153,0.35);
+    }
+    .status-pill.overdrive {
+      background: rgba(251,191,36,0.22); color: var(--amber); border-color: var(--amber);
+      box-shadow: 0 0 18px rgba(251,191,36,0.4);
+    }
+
+    .arena-layout {
+      flex: 1; min-height: 0;
+      display: grid; grid-template-columns: 310px 1fr 310px; gap: 22px;
+      padding: 18px 32px 22px; max-width: 1780px; width: 100%; margin: 0 auto;
+    }
+    .side { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+    .card {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
+      padding: 18px 20px; backdrop-filter: blur(12px);
+    }
+    .lbl { font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #7C92B0; }
+    .score-num {
+      font-family: 'Chakra Petch', sans-serif; font-size: 46px; font-weight: 700;
+      line-height: 1.05; margin-top: 4px; color: #F8FAFC; font-variant-numeric: tabular-nums;
+    }
+    .mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .mini-val { font-family: 'Chakra Petch', sans-serif; font-size: 32px; font-weight: 700; margin-top: 4px; }
+
+    .combo-meter { height: 8px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; margin-top: 10px; }
+    .combo-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #38BDF8, #FBBF24, #FB7185); transition: width .12s; }
+
+    .ctrl-grid { display: grid; gap: 9px; margin-top: 10px; }
+    .btn {
+      padding: 11px 14px; border-radius: 10px; border: 1px solid rgba(148,163,184,0.22);
+      background: rgba(15, 26, 48, 0.9); color: #E2E8F0; font-size: 13px; font-weight: 700;
+      cursor: pointer; display: flex; justify-content: space-between; align-items: center; transition: all .16s;
+    }
+    .btn:hover { border-color: var(--cyan); color: #fff; background: rgba(56,189,248,0.14); }
+    .btn.active { background: var(--amber); color: #050914; border-color: var(--amber); }
+    .kbd {
+      font-size: 11px; padding: 2px 7px; border-radius: 5px;
+      background: rgba(255,255,255,0.08); color: #94A3B8; font-weight: 700;
+    }
+
+    .board-wrap {
+      position: relative; border-radius: 18px; overflow: hidden;
+      border: 1px solid rgba(56,189,248,0.32);
+      box-shadow: 0 28px 80px rgba(0,0,0,0.68), inset 0 0 60px rgba(56,189,248,0.08);
+      background: #060B17; display: flex; align-items: center; justify-content: center;
+    }
+    canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
+
+    .guide-list { display: grid; gap: 11px; margin-top: 12px; }
+    .guide-item {
+      display: grid; grid-template-columns: 36px 1fr; gap: 12px; align-items: center;
+      padding: 10px; border-radius: 10px; background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+    .g-ico {
+      width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 15px;
+    }
+    .guide-item strong { display: block; font-size: 13px; }
+    .guide-item span { display: block; font-size: 11px; color: #94A3B8; margin-top: 2px; }
+
+    .overlay {
+      position: absolute; inset: 0; background: rgba(5, 9, 20, 0.8);
+      backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; z-index: 20;
+    }
+    .overlay.hidden { display: none; }
+    .modal-box {
+      width: 480px; max-width: 90%; background: rgba(10, 17, 34, 0.96);
+      border: 1px solid rgba(56,189,248,0.4); border-top: 3px solid var(--cyan);
+      border-radius: 18px; padding: 36px; text-align: left;
+      box-shadow: 0 24px 70px rgba(0,0,0,0.75);
+    }
+    .modal-box h1 {
+      font-family: 'Chakra Petch', sans-serif; font-size: 48px; line-height: 0.98;
+      letter-spacing: 0.04em; margin: 10px 0 14px;
+    }
+    .modal-box h1 span { color: var(--cyan); }
+    .modal-box p { color: #CBD5E1; font-size: 14px; line-height: 1.55; margin-bottom: 24px; }
+    .play-btn {
+      padding: 15px 32px; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, #38BDF8, #34D399); color: #050914;
+      font-family: 'Chakra Petch', sans-serif; font-size: 18px; font-weight: 700;
+      letter-spacing: 0.08em; cursor: pointer; box-shadow: 0 10px 30px rgba(56,189,248,0.35);
+      transition: transform .15s;
+    }
+    .play-btn:hover { transform: translateY(-2px); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-gem"></span>RICOCHET <span style="color:#38BDF8;">CORE</span></div>
+    <div class="top-badges">
+      <div class="status-pill" id="modeBadge">ГОТОВ К ЗАЛПУ</div>
+      <button class="btn" style="padding:7px 14px;" id="muteBtn">Звук: ВКЛ</button>
+    </div>
+  </header>
+
+  <main class="arena-layout">
+    <aside class="side">
+      <div class="card">
+        <div class="lbl">Текущий счёт</div>
+        <div class="score-num" id="hudScore">000 000</div>
+        <div style="display:flex; justify-content:space-between; margin-top:10px; font-size:12px; color:#94A3B8;">
+          <span>Рекорд</span><strong style="color:#34D399;" id="hudBest">0</strong>
+        </div>
+      </div>
+
+      <div class="mini-grid">
+        <div class="card"><div class="lbl">Волна</div><div class="mini-val" id="hudWave">01</div></div>
+        <div class="card"><div class="lbl">Шаров</div><div class="mini-val" style="color:#38BDF8;" id="hudBalls">06</div></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:baseline;">
+          <span class="lbl">Комбо залпа</span>
+          <strong style="font-family:'Chakra Petch'; font-size:28px; color:#FBBF24;" id="hudCombo">×0</strong>
+        </div>
+        <div class="combo-meter"><div class="combo-fill" id="comboBar"></div></div>
+        <div style="font-size:11px; color:#94A3B8; margin-top:8px;" id="overdriveHint">Набери ×10 для режима ПЕРЕГРУЗКИ (урон 2×)</div>
+      </div>
+
+      <div class="card" style="margin-top:auto;">
+        <div class="lbl">Управление</div>
+        <div class="ctrl-grid">
+          <button class="btn" id="speedBtn"><span>Ускорение 2×</span><span class="kbd">F</span></button>
+          <button class="btn" id="pauseBtn"><span>Пауза</span><span class="kbd">P</span></button>
+          <button class="btn" id="recallBtn"><span>Вернуть шары</span><span class="kbd">R</span></button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="board-wrap">
+      <canvas id="game" width="960" height="860"></canvas>
+
+      <div class="overlay" id="startOverlay">
+        <div class="modal-box">
+          <div class="lbl" style="color:#34D399;">АРКАДНЫЙ РИКОШЕТ · 240 ГЦ ФИЗИКА</div>
+          <h1>RICOCHET<br /><span>CORE</span></h1>
+          <p>Наведи прицел мышкой (виден двойной рикошет) и выпусти залп плазменных сфер. Разбивай призмы, взрывай красные ядра TNT цепной реакцией и включай ПЕРЕГРУЗКУ на комбо ×10!</p>
+          <button class="play-btn" id="startBtn">ИГРАТЬ →</button>
+        </div>
+      </div>
+
+      <div class="overlay hidden" id="overOverlay">
+        <div class="modal-box" style="border-top-color:#FB7185;">
+          <div class="lbl" style="color:#FB7185;">ЛИНИЯ ПРОРЫВА ПЕРЕСЕЧЕНА</div>
+          <h1>ИГРА<br /><span style="color:#FB7185;">ОКОНЧЕНА</span></h1>
+          <p id="overStats">Волна 1 · Счёт 0</p>
+          <button class="play-btn" id="restartBtn" style="background:linear-gradient(135deg,#FB7185,#FBBF24);">ЕЩЁ РАЗ →</button>
+        </div>
+      </div>
+    </div>
+
+    <aside class="side">
+      <div class="card">
+        <div class="lbl">Справочник арены</div>
+        <div class="guide-list">
+          <div class="guide-item">
+            <div class="g-ico" style="background:rgba(56,189,248,0.16); color:#38BDF8; border:1px solid #38BDF8;">8</div>
+            <div><strong>Энергоблок</strong><span>Теряет прочность при каждом рикошете</span></div>
+          </div>
+          <div class="guide-item">
+            <div class="g-ico" style="background:rgba(251,113,133,0.18); color:#FB7185; border:1px solid #FB7185;">✦</div>
+            <div><strong>Ядро TNT</strong><span>Взрыв по радиусу + цепные электродуги</span></div>
+          </div>
+          <div class="guide-item">
+            <div class="g-ico" style="background:rgba(167,139,250,0.18); color:#A78BFA; border:1px solid #A78BFA;">◢</div>
+            <div><strong>Призма-отражатель</strong><span>Отбивает шар под 45° и ускоряет залп</span></div>
+          </div>
+          <div class="guide-item">
+            <div class="g-ico" style="background:rgba(52,211,153,0.18); color:#34D399; border:1px solid #34D399;">+1</div>
+            <div><strong>Бонусная сфера</strong><span>Добавляет +1 шар к следующему залпу</span></div>
+          </div>
+          <div class="guide-item">
+            <div class="g-ico" style="background:rgba(251,191,36,0.18); color:#FBBF24; border:1px solid #FBBF24;">⚡</div>
+            <div><strong>Плазменный лазер</strong><span>Прожигает весь ряд блоков насквозь</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:auto; border-color:rgba(251,113,133,0.32); background:rgba(251,113,133,0.06);">
+        <div class="lbl" style="color:#FB7185;">Линия прорыва</div>
+        <p style="font-size:12px; color:#CBD5E1; margin-top:8px; line-height:1.5;">После каждого залпа блоки опускаются на один ряд. Не дай им коснуться красной линии у пушки.</p>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+    const COLS = 9;
+    const PAD = 24;
+    const CELL = (W - PAD * 2) / COLS;
+    const DANGER_Y = H - 102;
+
+    // WebAudio Synth
+    let audioCtx = null, muted = false;
+    const PENTA = [293.7, 329.6, 392.0, 440.0, 523.3, 587.3, 659.3, 784.0, 880.0, 1046.5, 1174.7];
+    function initAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+    function sfxHit(combo, overdrive) {
+      if (muted || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = overdrive ? 'sawtooth' : 'triangle';
+      const freq = PENTA[Math.min(combo, PENTA.length - 1)];
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.04, now + 0.08);
+      gain.gain.setValueAtTime(overdrive ? 0.065 : 0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + 0.12);
+    }
+    function sfxBoom() {
+      if (muted || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(145, now);
+      osc.frequency.exponentialRampToValueAtTime(28, now + 0.28);
+      g.gain.setValueAtTime(0.18, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+      osc.connect(g); g.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + 0.31);
+    }
+    function sfxLaser() {
+      if (muted || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(980, now);
+      osc.frequency.exponentialRampToValueAtTime(180, now + 0.16);
+      g.gain.setValueAtTime(0.11, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+      osc.connect(g); g.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + 0.18);
+    }
+
+    const state = {
+      running: false, paused: false, phase: 'aim',
+      wave: 1, score: 0,
+      best: Number(localStorage.getItem('ricochet_v2_best') || 0),
+      ballCount: 6, combo: 0, maxCombo: 0, overdrive: false,
+      speedMult: 1,
+      cannonX: W / 2, cannonY: H - 48, cannonRecoil: 0, nextCannonX: null,
+      aimX: W * 0.36, aimY: H * 0.35, aimAngle: -Math.PI / 2,
+      toFire: 0, fireTimer: 0, fireDir: { x: 0, y: -1 },
+      balls: [], blocks: [], pickups: [], particles: [], floats: [], effects: [], arcs: [],
+      shake: 0, hitStop: 0, tick: 0
+    };
+
+    function updateHUD() {
+      document.getElementById('hudScore').textContent = String(state.score).padStart(6, '0').replace(/(\d{3})(\d{3})/, '$1 $2');
+      document.getElementById('hudBest').textContent = state.best.toLocaleString('ru-RU');
+      document.getElementById('hudWave').textContent = String(state.wave).padStart(2, '0');
+      document.getElementById('hudBalls').textContent = String(state.ballCount).padStart(2, '0');
+      document.getElementById('hudCombo').textContent = `×${state.combo}`;
+      document.getElementById('comboBar').style.width = `${Math.min(100, state.combo * 10)}%`;
+      const badge = document.getElementById('modeBadge');
+      if (state.overdrive) {
+        badge.textContent = '⚡ ПЕРЕГРУЗКА 2×';
+        badge.classList.add('overdrive');
+      } else {
+        badge.classList.remove('overdrive');
+        badge.textContent = state.paused ? 'ПАУЗА' : (state.phase === 'firing' ? 'ЗАЛП В ПОЛЁТЕ' : 'ГОТОВ К ЗАЛПУ');
+      }
+    }
+
+    function spawnParticles(x, y, color, count = 16, speed = 5.5) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const sp = 1.6 + Math.random() * speed;
+        state.particles.push({
+          x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+          life: 1, decay: 0.022 + Math.random() * 0.025,
+          size: 2.5 + Math.random() * 4.5, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.25, color
+        });
+      }
+    }
+    function addFloat(x, y, text, color = '#FBBF24', size = 20) {
+      state.floats.push({ x, y, text, color, size, life: 1 });
+    }
+
+    function spawnWave() {
+      state.blocks.forEach(b => b.targetY += CELL);
+      state.pickups.forEach(p => p.targetY += CELL);
+      state.pickups = state.pickups.filter(p => p.targetY < DANGER_Y - 12);
+
+      for (const b of state.blocks) {
+        if (b.targetY + b.h / 2 >= DANGER_Y) {
+          endGame();
+          return;
+        }
+      }
+
+      const rowY = PAD + CELL * 0.62;
+      let hasBallPickup = false;
+      for (let c = 0; c < COLS; c++) {
+        const cx = PAD + c * CELL + CELL / 2;
+        const r = Math.random();
+        if (r < 0.13 && !hasBallPickup) {
+          hasBallPickup = true;
+          state.pickups.push({ x: cx, y: rowY - 30, targetY: rowY, r: 16, kind: 'ball' });
+          continue;
+        }
+        if (r < 0.20) {
+          state.pickups.push({ x: cx, y: rowY - 30, targetY: rowY, r: 16, kind: 'laser' });
+          continue;
+        }
+        if (r < 0.78) {
+          const tnt = Math.random() < 0.16;
+          const shape = tnt ? 'hex' : (Math.random() < 0.22 ? 'tri' : (Math.random() < 0.42 ? 'hex' : 'rect'));
+          const triFlip = Math.random() < 0.5 ? 1 : -1;
+          const baseHp = Math.max(2, Math.round(state.wave * 1.4 + Math.random() * (state.wave + 4)));
+          const hp = tnt ? Math.max(3, Math.round(baseHp * 0.65)) : baseHp;
+          state.blocks.push({
+            x: cx, y: rowY - 36, targetY: rowY,
+            w: CELL - 12, h: CELL - 12,
+            hp, maxHp: hp, tnt, shape, triFlip, flash: 0, hitScale: 1
+          });
+        }
+      }
+      if (!hasBallPickup) {
+        const c = Math.floor(Math.random() * COLS);
+        state.pickups.push({ x: PAD + c * CELL + CELL / 2, y: rowY - 30, targetY: rowY + CELL * 0.9, r: 16, kind: 'ball' });
+      }
+    }
+
+    function damageBlock(b, baseDmg) {
+      if (b.hp <= 0) return;
+      const dmg = state.overdrive ? baseDmg * 2 : baseDmg;
+      b.hp -= dmg;
+      b.flash = 1;
+      b.hitScale = 1.13;
+      state.combo += 1;
+      state.maxCombo = Math.max(state.maxCombo, state.combo);
+      if (state.combo >= 10 && !state.overdrive) {
+        state.overdrive = true;
+        state.shake = Math.max(state.shake, 12);
+        addFloat(W / 2, H * 0.45, '⚡ ПЕРЕГРУЗКА 2×!', '#FBBF24', 34);
+      }
+      const pts = 15 * Math.min(state.combo, 25);
+      state.score += pts;
+      if (state.score > state.best) {
+        state.best = state.score;
+        localStorage.setItem('ricochet_v2_best', String(state.best));
+      }
+      sfxHit(state.combo, state.overdrive);
+      if (state.combo > 0 && state.combo % 6 === 0) {
+        addFloat(b.x, b.y - 24, `КОМБО ×${state.combo}!`, '#FBBF24', 24);
+      }
+      if (b.hp <= 0) {
+        const col = b.tnt ? '#FB7185' : (b.shape === 'tri' ? '#A78BFA' : '#38BDF8');
+        spawnParticles(b.x, b.y, col, b.tnt ? 34 : 18, b.tnt ? 7.5 : 5);
+        addFloat(b.x, b.y, `+${pts}`, col, 17);
+        if (b.tnt) explodeAt(b.x, b.y);
+      }
+      updateHUD();
+    }
+
+    function explodeAt(x, y) {
+      state.shake = Math.max(state.shake, 18);
+      state.hitStop = 3;
+      sfxBoom();
+      spawnParticles(x, y, '#F97316', 36, 8);
+      state.effects.push({ kind: 'ring', x, y, r: 16, maxR: CELL * 2.1, life: 1, col: '#FB7185' });
+      const radius = CELL * 1.9;
+      state.blocks.forEach(other => {
+        if (other.hp > 0 && Math.hypot(other.x - x, other.y - y) <= radius) {
+          state.arcs.push({ x1: x, y1: y, x2: other.x, y2: other.y, life: 1 });
+          damageBlock(other, Math.max(4, Math.ceil(state.wave * 1.1)));
+        }
+      });
+    }
+
+    function fireLaser(y) {
+      state.shake = Math.max(state.shake, 12);
+      sfxLaser();
+      state.effects.push({ kind: 'beam', y, life: 1, col: '#FBBF24' });
+      state.blocks.forEach(b => {
+        if (b.hp > 0 && Math.abs(b.y - y) < CELL * 0.58) damageBlock(b, Math.max(3, Math.ceil(state.wave * 0.9)));
+      });
+    }
+
+    function resetGame() {
+      initAudio();
+      state.running = true; state.paused = false; state.phase = 'aim';
+      state.wave = 1; state.score = 0; state.ballCount = 6;
+      state.combo = 0; state.maxCombo = 0; state.overdrive = false;
+      state.cannonX = W / 2; state.nextCannonX = null;
+      state.balls = []; state.blocks = []; state.pickups = [];
+      state.particles = []; state.floats = []; state.effects = []; state.arcs = [];
+      document.getElementById('startOverlay').classList.add('hidden');
+      document.getElementById('overOverlay').classList.add('hidden');
+      spawnWave(); spawnWave(); spawnWave();
+      state.blocks.forEach(b => b.y = b.targetY);
+      state.pickups.forEach(p => p.y = p.targetY);
+      updateHUD();
+    }
+
+    function endGame() {
+      state.phase = 'over';
+      document.getElementById('overStats').textContent = `Волна ${state.wave} · Счёт ${state.score.toLocaleString('ru-RU')} · Макс. комбо ×${state.maxCombo}`;
+      document.getElementById('overOverlay').classList.remove('hidden');
+      updateHUD();
+    }
+
+    function launchSalvo() {
+      if (!state.running || state.paused || state.phase !== 'aim') return;
+      initAudio();
+      const dx = state.aimX - state.cannonX;
+      const dy = Math.min(-40, state.aimY - state.cannonY);
+      const len = Math.hypot(dx, dy);
+      state.fireDir = { x: dx / len, y: dy / len };
+      state.toFire = state.ballCount;
+      state.fireTimer = 0;
+      state.nextCannonX = null;
+      state.combo = 0;
+      state.overdrive = false;
+      state.phase = 'firing';
+      updateHUD();
+    }
+
+    function stepPhysics() {
+      if (state.phase !== 'firing') return;
+      if (state.toFire > 0) {
+        state.fireTimer -= 1;
+        if (state.fireTimer <= 0) {
+          const speed = 13.8;
+          state.balls.push({
+            x: state.cannonX + state.fireDir.x * 22,
+            y: state.cannonY + state.fireDir.y * 22,
+            vx: state.fireDir.x * speed, vy: state.fireDir.y * speed,
+            r: 8, trail: [], age: 0
+          });
+          state.cannonRecoil = 9;
+          state.toFire -= 1;
+          state.fireTimer = 3;
+        }
+      }
+
+      const subSteps = 4; // 240 Hz effective physics
+      for (const ball of state.balls) {
+        ball.age++;
+        ball.trail.push({ x: ball.x, y: ball.y });
+        if (ball.trail.length > 13) ball.trail.shift();
+
+        for (let s = 0; s < subSteps; s++) {
+          ball.x += ball.vx / subSteps;
+          ball.y += ball.vy / subSteps;
+
+          if (ball.x - ball.r < 12) { ball.x = 12 + ball.r; ball.vx = Math.abs(ball.vx); }
+          if (ball.x + ball.r > W - 12) { ball.x = W - 12 - ball.r; ball.vx = -Math.abs(ball.vx); }
+          if (ball.y - ball.r < 12) { ball.y = 12 + ball.r; ball.vy = Math.abs(ball.vy); }
+          if (Math.abs(ball.vy) < 1.1) ball.vy += (ball.vy >= 0 ? 0.35 : -0.35);
+
+          // Pickups
+          for (let i = state.pickups.length - 1; i >= 0; i--) {
+            const p = state.pickups[i];
+            if (Math.hypot(ball.x - p.x, ball.y - p.y) < ball.r + p.r) {
+              if (p.kind === 'ball') {
+                state.ballCount += 1;
+                addFloat(p.x, p.y, '+1 ШАР', '#34D399', 18);
+                spawnParticles(p.x, p.y, '#34D399', 14);
+              } else {
+                addFloat(p.x, p.y, '⚡ ЛАЗЕР', '#FBBF24', 20);
+                fireLaser(p.y);
+              }
+              state.pickups.splice(i, 1);
+              updateHUD();
+            }
+          }
+
+          // Blocks collision
+          for (const b of state.blocks) {
+            if (b.hp <= 0) continue;
+            const hw = b.w / 2, hh = b.h / 2;
+            const cx = Math.max(b.x - hw, Math.min(ball.x, b.x + hw));
+            const cy = Math.max(b.y - hh, Math.min(ball.y, b.y + hh));
+            const dx = ball.x - cx, dy = ball.y - cy;
+            if (dx * dx + dy * dy <= ball.r * ball.r) {
+              if (b.shape === 'tri') {
+                // Angled prism deflection + slight speed boost
+                const nx = b.triFlip * 0.707, ny = 0.707;
+                const dot = ball.vx * nx + ball.vy * ny;
+                ball.vx = (ball.vx - 2 * dot * nx) * 1.03;
+                ball.vy = (ball.vy - 2 * dot * ny) * 1.03;
+                const sp = Math.hypot(ball.vx, ball.vy);
+                if (sp > 16.5) { ball.vx *= 16.5 / sp; ball.vy *= 16.5 / sp; }
+              } else {
+                if (Math.abs(dx) > Math.abs(dy)) ball.vx = -ball.vx;
+                else ball.vy = -ball.vy;
+              }
+              damageBlock(b, 1);
+              break;
+            }
+          }
+        }
+      }
+
+      state.blocks = state.blocks.filter(b => b.hp > 0);
+      for (let i = state.balls.length - 1; i >= 0; i--) {
+        if (state.balls[i].y >= state.cannonY + 14) {
+          if (state.nextCannonX === null) state.nextCannonX = Math.max(54, Math.min(W - 54, state.balls[i].x));
+          state.balls.splice(i, 1);
+        }
+      }
+
+      if (state.toFire === 0 && state.balls.length === 0) {
+        if (state.nextCannonX !== null) state.cannonX = state.nextCannonX;
+        state.wave += 1;
+        state.phase = 'aim';
+        state.overdrive = false;
+        spawnWave();
+        updateHUD();
+      }
+    }
+
+    function drawHex(x, y, r) {
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const a = Math.PI / 3 * i - Math.PI / 6;
+        const px = x + Math.cos(a) * r, py = y + Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+    }
+
+    function drawTri(x, y, hw, hh, flip) {
+      ctx.beginPath();
+      if (flip > 0) {
+        ctx.moveTo(x - hw, y - hh); ctx.lineTo(x + hw, y - hh); ctx.lineTo(x - hw, y + hh);
+      } else {
+        ctx.moveTo(x - hw, y - hh); ctx.lineTo(x + hw, y - hh); ctx.lineTo(x + hw, y + hh);
+      }
+      ctx.closePath();
+    }
+
+    function blockTheme(b) {
+      if (b.tnt) return { fill: 'rgba(251,113,133,0.22)', stroke: '#FB7185', glow: '#FB7185' };
+      if (b.shape === 'tri') return { fill: 'rgba(167,139,250,0.22)', stroke: '#A78BFA', glow: '#A78BFA' };
+      const r = b.hp / Math.max(8, state.wave * 2);
+      if (r < 0.35) return { fill: 'rgba(56,189,248,0.20)', stroke: '#38BDF8', glow: '#38BDF8' };
+      if (r < 0.72) return { fill: 'rgba(52,211,153,0.20)', stroke: '#34D399', glow: '#34D399' };
+      return { fill: 'rgba(251,191,36,0.22)', stroke: '#FBBF24', glow: '#FBBF24' };
+    }
+
+    function drawAimPreview() {
+      if (state.phase !== 'aim' || !state.running) return;
+      const dx = state.aimX - state.cannonX;
+      const dy = Math.min(-40, state.aimY - state.cannonY);
+      const len = Math.hypot(dx, dy);
+      state.aimAngle = Math.atan2(dy, dx);
+      let vx = dx / len, vy = dy / len;
+      let px = state.cannonX, py = state.cannonY;
+
+      ctx.save();
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.78)';
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([7, 8]);
+      ctx.beginPath();
+      ctx.moveTo(px, py);
+      let bounces = 0;
+      const pts = [];
+      for (let i = 0; i < 160; i++) {
+        px += vx * 8; py += vy * 8;
+        if ((px < 20 || px > W - 20) && bounces < 2) {
+          ctx.lineTo(px, py);
+          pts.push({ x: px, y: py });
+          vx = -vx; bounces++;
+        }
+        if (py < 20) { pts.push({ x: px, y: py }); break; }
+      }
+      ctx.lineTo(px, py);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      for (const pt of pts) {
+        ctx.fillStyle = '#38BDF8';
+        ctx.beginPath(); ctx.arc(pt.x, pt.y, 5, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function render() {
+      state.tick++;
+      // Smooth row drop animation
+      state.blocks.forEach(b => { b.y += (b.targetY - b.y) * 0.2; b.hitScale += (1 - b.hitScale) * 0.22; });
+      state.pickups.forEach(p => { p.y += (p.targetY - p.y) * 0.2; });
+      state.cannonRecoil *= 0.78;
+
+      ctx.save();
+      if (state.shake > 0.2) {
+        ctx.translate((Math.random() - 0.5) * state.shake, (Math.random() - 0.5) * state.shake);
+        state.shake *= 0.85;
+      }
+
+      // Arena BG
+      const bgGrad = ctx.createRadialGradient(W / 2, H * 0.25, 40, W / 2, H / 2, W * 0.75);
+      bgGrad.addColorStop(0, state.overdrive ? '#1A1429' : '#0C172D');
+      bgGrad.addColorStop(1, '#050914');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle tech grid
+      ctx.strokeStyle = state.overdrive ? 'rgba(251,191,36,0.07)' : 'rgba(56,189,248,0.05)';
+      ctx.lineWidth = 1;
+      for (let x = PAD; x <= W - PAD; x += CELL) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+      for (let y = PAD; y <= H; y += CELL) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+      // Danger line
+      ctx.strokeStyle = 'rgba(251,113,133,0.52)';
+      ctx.lineWidth = 2; ctx.setLineDash([12, 8]);
+      ctx.beginPath(); ctx.moveTo(20, DANGER_Y); ctx.lineTo(W - 20, DANGER_Y); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(251,113,133,0.65)';
+      ctx.font = '800 10px Inter, sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText('ЛИНИЯ ПРОРЫВА', 26, DANGER_Y - 8);
+
+      // Blocks
+      for (const b of state.blocks) {
+        const th = blockTheme(b);
+        ctx.save();
+        ctx.translate(b.x, b.y);
+        ctx.scale(b.hitScale, b.hitScale);
+        ctx.shadowColor = th.glow;
+        ctx.shadowBlur = b.flash > 0.1 ? 26 : 14;
+        ctx.fillStyle = b.flash > 0.25 ? 'rgba(255,255,255,0.85)' : th.fill;
+        ctx.strokeStyle = b.flash > 0.25 ? '#FFFFFF' : th.stroke;
+        ctx.lineWidth = 2.4;
+
+        if (b.shape === 'hex') {
+          drawHex(0, 0, b.w * 0.47); ctx.fill(); ctx.stroke();
+        } else if (b.shape === 'tri') {
+          drawTri(0, 0, b.w * 0.45, b.h * 0.45, b.triFlip); ctx.fill(); ctx.stroke();
+        } else {
+          ctx.beginPath(); ctx.roundRect(-b.w / 2, -b.h / 2, b.w, b.h, 11); ctx.fill(); ctx.stroke();
+          // Inner frame bevel
+          ctx.strokeStyle = 'rgba(255,255,255,0.14)'; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.roundRect(-b.w / 2 + 5, -b.h / 2 + 5, b.w - 10, b.h - 10, 7); ctx.stroke();
+        }
+
+        // HP bar inside non-tri blocks
+        ctx.shadowBlur = 0;
+        if (b.shape !== 'tri') {
+          const bw = b.w * 0.52;
+          ctx.fillStyle = 'rgba(255,255,255,0.12)';
+          ctx.fillRect(-bw / 2, b.h * 0.26, bw, 3.5);
+          ctx.fillStyle = th.stroke;
+          ctx.fillRect(-bw / 2, b.h * 0.26, bw * Math.max(0, b.hp / b.maxHp), 3.5);
+        }
+
+        ctx.fillStyle = b.flash > 0.25 ? '#050914' : '#F8FAFC';
+        ctx.font = '700 22px "Chakra Petch", Inter, sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        const tx = b.shape === 'tri' ? -b.triFlip * 10 : 0;
+        const ty = b.shape === 'tri' ? -8 : (b.tnt ? 2 : -2);
+        ctx.fillText(String(b.hp), tx, ty);
+        if (b.tnt) {
+          ctx.fillStyle = '#FB7185'; ctx.font = '800 9px Inter, sans-serif';
+          ctx.fillText('TNT', 0, -17);
+        }
+        ctx.restore();
+        if (b.flash > 0) b.flash *= 0.8;
+      }
+
+      // Pickups
+      for (const p of state.pickups) {
+        const col = p.kind === 'ball' ? '#34D399' : '#FBBF24';
+        const pulse = 1 + Math.sin(state.tick * 0.1) * 0.1;
+        ctx.save();
+        ctx.shadowColor = col; ctx.shadowBlur = 18;
+        ctx.strokeStyle = col; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r * pulse, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = col;
+        ctx.font = '900 14px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(p.kind === 'ball' ? '+1' : '⚡', p.x, p.y + 1);
+        ctx.restore();
+      }
+
+      // Electric chain arcs
+      for (let i = state.arcs.length - 1; i >= 0; i--) {
+        const a = state.arcs[i];
+        ctx.save();
+        ctx.globalAlpha = a.life;
+        ctx.strokeStyle = '#FDE047'; ctx.lineWidth = 3;
+        ctx.shadowColor = '#FBBF24'; ctx.shadowBlur = 16;
+        ctx.beginPath(); ctx.moveTo(a.x1, a.y1);
+        ctx.lineTo((a.x1 + a.x2) / 2 + (Math.random() - 0.5) * 26, (a.y1 + a.y2) / 2 + (Math.random() - 0.5) * 26);
+        ctx.lineTo(a.x2, a.y2); ctx.stroke();
+        ctx.restore();
+        a.life -= 0.08;
+        if (a.life <= 0) state.arcs.splice(i, 1);
+      }
+
+      // Beams & shockwave rings
+      for (let i = state.effects.length - 1; i >= 0; i--) {
+        const ef = state.effects[i];
+        ctx.save();
+        ctx.globalAlpha = ef.life;
+        ctx.shadowColor = ef.col; ctx.shadowBlur = 24;
+        if (ef.kind === 'beam') {
+          ctx.fillStyle = '#FEF08A';
+          ctx.fillRect(14, ef.y - 12 * ef.life, W - 28, 24 * ef.life);
+        } else {
+          ef.r += (ef.maxR - ef.r) * 0.24;
+          ctx.strokeStyle = ef.col; ctx.lineWidth = 7 * ef.life;
+          ctx.beginPath(); ctx.arc(ef.x, ef.y, ef.r, 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.restore();
+        ef.life -= 0.055;
+        if (ef.life <= 0) state.effects.splice(i, 1);
+      }
+
+      drawAimPreview();
+
+      // Rotating Energy Turret
+      ctx.save();
+      ctx.translate(state.cannonX, state.cannonY);
+      ctx.rotate(state.aimAngle + Math.PI / 2);
+      ctx.translate(0, state.cannonRecoil);
+      ctx.shadowColor = state.overdrive ? '#FBBF24' : '#38BDF8'; ctx.shadowBlur = 20;
+      ctx.fillStyle = '#0F1D36'; ctx.strokeStyle = state.overdrive ? '#FBBF24' : '#38BDF8'; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.roundRect(-9, -30, 18, 28, 5); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, 18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = state.overdrive ? '#FBBF24' : '#38BDF8';
+      ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      // Balls + Plasma trails
+      const ballCol = state.overdrive ? '#FBBF24' : '#38BDF8';
+      for (const ball of state.balls) {
+        for (let i = 0; i < ball.trail.length; i++) {
+          const t = ball.trail[i];
+          const k = i / ball.trail.length;
+          ctx.fillStyle = state.overdrive ? `rgba(251,191,36,${k * 0.45})` : `rgba(56,189,248,${k * 0.42})`;
+          ctx.beginPath(); ctx.arc(t.x, t.y, ball.r * k, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.save();
+        ctx.shadowColor = ballCol; ctx.shadowBlur = 16;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      // Particles
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const pt = state.particles[i];
+        pt.x += pt.vx; pt.y += pt.vy; pt.vy += 0.14; pt.rot += pt.vr; pt.life -= pt.decay;
+        if (pt.life <= 0) { state.particles.splice(i, 1); continue; }
+        ctx.save();
+        ctx.globalAlpha = pt.life;
+        ctx.translate(pt.x, pt.y); ctx.rotate(pt.rot);
+        ctx.fillStyle = pt.color;
+        ctx.fillRect(-pt.size / 2, -pt.size / 2, pt.size, pt.size);
+        ctx.restore();
+      }
+
+      // Floating text
+      for (let i = state.floats.length - 1; i >= 0; i--) {
+        const f = state.floats[i];
+        f.y -= 1.35; f.life -= 0.022;
+        if (f.life <= 0) { state.floats.splice(i, 1); continue; }
+        ctx.save();
+        ctx.globalAlpha = f.life;
+        ctx.font = `700 ${f.size}px "Chakra Petch", Inter, sans-serif`;
+        ctx.fillStyle = f.color; ctx.textAlign = 'center';
+        ctx.shadowColor = f.color; ctx.shadowBlur = 12;
+        ctx.fillText(f.text, f.x, f.y);
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    function loop() {
+      if (state.running && !state.paused) {
+        if (state.hitStop > 0) state.hitStop--;
+        else for (let i = 0; i < state.speedMult; i++) stepPhysics();
+      }
+      render();
+      requestAnimationFrame(loop);
+    }
+
+    canvas.addEventListener('mousemove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      state.aimX = (e.clientX - rect.left) * (W / rect.width);
+      state.aimY = (e.clientY - rect.top) * (H / rect.height);
+    });
+    canvas.addEventListener('click', launchSalvo);
+
+    document.getElementById('startBtn').addEventListener('click', resetGame);
+    document.getElementById('restartBtn').addEventListener('click', resetGame);
+    document.getElementById('speedBtn').addEventListener('click', (e) => {
+      state.speedMult = state.speedMult === 1 ? 2 : 1;
+      e.currentTarget.classList.toggle('active', state.speedMult === 2);
+    });
+    document.getElementById('pauseBtn').addEventListener('click', (e) => {
+      state.paused = !state.paused;
+      e.currentTarget.classList.toggle('active', state.paused);
+      updateHUD();
+    });
+    document.getElementById('recallBtn').addEventListener('click', () => {
+      if (state.phase === 'firing') {
+        state.toFire = 0; state.balls = []; state.wave++; state.phase = 'aim'; state.overdrive = false;
+        spawnWave(); updateHUD();
+      }
+    });
+    document.getElementById('muteBtn').addEventListener('click', (e) => {
+      muted = !muted; e.target.textContent = muted ? 'Звук: ВЫКЛ' : 'Звук: ВКЛ';
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'f' || e.key === 'F') document.getElementById('speedBtn').click();
+      if (e.key === 'p' || e.key === 'P') document.getElementById('pauseBtn').click();
+      if (e.key === 'r' || e.key === 'R') document.getElementById('recallBtn').click();
+      if (e.key === ' ' && state.phase === 'aim') { e.preventDefault(); launchSalvo(); }
+    });
+
+    updateHUD();
+    loop();
+  </script>
+</body>
+</html>

@@ -1,0 +1,762 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="ТЕРРА — спешелти-кофе с Хлебозавода. Обжариваем по средам, доставляем по Москве. Зерно в розницу и по подписке.">
+  <meta name="theme-color" content="#f6f0e5">
+  <title>ТЕРРА — кофе с Хлебозавода</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f6f0e5;
+      --cream: #fffbf3;
+      --ink: #271b15;
+      --muted: #685247;
+      --rust: #963c26;
+      --rust-dark: #752b1a;
+      --line: #d7c6b5;
+      --dark: #351e17;
+      --light-ink: #f7ebdc;
+      --body: "Golos Text", Arial, sans-serif;
+      --display: "Playfair Display", Georgia, serif;
+      --gutter: clamp(20px, 5vw, 96px);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 94px; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 var(--body); }
+    body:has(dialog[open]) { overflow: hidden; }
+    [hidden] { display: none !important; }
+    h1, h2, h3, p, figure, dl, dd { margin: 0; }
+    h1, h2, h3 { text-wrap: balance; }
+    a { color: inherit; }
+    button, input { font: inherit; }
+    button { color: inherit; cursor: pointer; }
+    button:disabled { cursor: default; opacity: .46; }
+    img { display: block; width: 100%; }
+    :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+    ::selection { color: var(--cream); background: var(--rust); }
+    .wrap { width: min(calc(100% - var(--gutter) * 2), 1600px); margin-inline: auto; }
+    .skip { position: fixed; top: 10px; left: 10px; z-index: 20; padding: 8px 14px; background: var(--cream); transform: translateY(-160%); }
+    .skip:focus { transform: none; }
+    .eyebrow { font-size: .73rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+    .arrow { flex: none; font-family: Arial, sans-serif; font-size: 1.2em; line-height: 1; }
+    .button {
+      display: inline-flex; min-height: 50px; align-items: center; justify-content: center;
+      gap: .8rem; padding: .76rem 1.15rem; border: 1px solid transparent; border-radius: 3px;
+      font-size: .92rem; font-weight: 600; text-decoration: none; transition: background-color .18s, color .18s, border-color .18s;
+    }
+    .button--primary { background: var(--rust); color: var(--cream); }
+    .button--primary:hover { background: var(--rust-dark); }
+    .button--quiet { background: transparent; border-color: var(--line); }
+    .button--quiet:hover { background: #eaddcc; border-color: #b69a83; }
+    .section-title { font: 600 clamp(2.6rem, 5vw, 5.3rem)/1.04 var(--display); letter-spacing: -.055em; }
+    .section-title em { color: var(--rust); font-weight: 600; }
+
+    .header { position: sticky; z-index: 4; top: 0; border-bottom: 1px solid var(--line); background: var(--paper); }
+    .header-inner { display: grid; min-height: 78px; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1rem; }
+    .brand { display: inline-grid; justify-self: start; color: var(--ink); line-height: 1; text-decoration: none; }
+    .brand-name { font: 600 1.95rem/.9 var(--display); letter-spacing: .055em; }
+    .brand-label { margin-top: .42rem; font-size: .58rem; font-weight: 700; letter-spacing: .24em; }
+    .nav { display: flex; align-items: center; gap: clamp(1.05rem, 2.45vw, 2.7rem); font-size: .91rem; font-weight: 500; }
+    .nav a, .footer a { text-decoration: none; text-underline-offset: .26em; }
+    .nav a:hover, .footer a:hover { text-decoration: underline; }
+    .cart-trigger { justify-self: end; min-height: 43px; padding: 5px 6px 5px 11px; gap: .6rem; }
+    .cart-count { display: grid; min-width: 29px; height: 29px; place-content: center; padding-inline: 5px; background: var(--ink); color: var(--cream); border-radius: 20px; font-size: .78rem; }
+
+    .hero { display: grid; grid-template-columns: 45% 55%; margin-top: clamp(24px, 3.2vw, 57px); }
+    .hero-copy { align-self: center; padding: clamp(22px, 4vw, 68px) clamp(20px, 3.3vw, 64px) clamp(25px, 4vw, 68px) 0; }
+    .hero-copy .eyebrow { display: flex; align-items: center; gap: 12px; color: var(--rust); }
+    .hero-copy .eyebrow::before { width: 24px; height: 1px; background: currentColor; content: ""; }
+    .hero h1 {
+      margin: .23em 0 .22em; font: 600 clamp(3.2rem, 6.35vw, 7.25rem)/.99 var(--display);
+      letter-spacing: -.065em; text-wrap: wrap;
+    }
+    .hero h1 em { display: block; color: var(--rust); font-weight: 600; }
+    .hero-copy p { max-width: 33ch; color: var(--muted); font-size: clamp(1rem, 1.34vw, 1.24rem); }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: .62rem; margin-top: clamp(25px, 2.7vw, 40px); }
+    .hero-media { min-width: 0; min-height: clamp(465px, 39vw, 690px); position: relative; overflow: hidden; background: #b88d64; }
+    .hero-media img { position: absolute; inset: 0; height: 100%; object-fit: cover; object-position: 50% 52%; }
+    .hero-facts { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: clamp(18px, 2.2vw, 34px); border-block: 1px solid var(--line); }
+    .hero-fact { display: flex; align-items: baseline; gap: .75rem; padding: 17px clamp(14px, 2.5vw, 38px); }
+    .hero-fact + .hero-fact { border-left: 1px solid var(--line); }
+    .hero-fact:first-child { padding-left: 0; }
+    .hero-fact strong { font: 600 clamp(1.5rem, 2.35vw, 2.35rem)/1.13 var(--display); white-space: nowrap; letter-spacing: -.04em; }
+    .hero-fact span { color: var(--muted); font-size: .87rem; }
+
+    .catalog { padding-block: clamp(68px, 8vw, 135px); }
+    .catalog-intro { display: flex; justify-content: space-between; align-items: end; gap: 1.65rem; margin-bottom: 30px; }
+    .catalog-intro p { margin-top: .8rem; color: var(--muted); max-width: 45ch; }
+    .filters { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+    .filter, .weight span, .option span {
+      display: block; padding: .52rem .77rem; border: 1px solid var(--line); border-radius: 3px;
+      font-size: .86rem; font-weight: 500; cursor: pointer; transition: background-color .18s, border-color .18s;
+    }
+    .filter { min-height: 42px; background: transparent; }
+    .filter:hover, .weight:hover span { border-color: var(--rust); }
+    .filter[aria-pressed="true"], .weight input:checked + span { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+    .lots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .lot { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--line); background: var(--cream); }
+    .lot-head { min-height: 154px; padding: clamp(16px, 1.7vw, 27px); background: var(--lot-paper); }
+    .lot-method { color: var(--lot-ink); }
+    .lot-name { margin-top: .63rem; font: 600 clamp(1.7rem, 2.5vw, 2.7rem)/1.06 var(--display); letter-spacing: -.052em; }
+    .lot-name span { display: block; }
+    .lot-body { display: grid; flex: 1; padding: clamp(16px, 1.7vw, 27px); }
+    .notes { min-height: 3em; font-size: .88rem; color: var(--muted); }
+    .profile { display: grid; gap: 6px; margin: 16px 0 22px; }
+    .profile-line { display: grid; grid-template-columns: minmax(90px, 1fr) 1fr; align-items: center; gap: 8px; }
+    .profile-line dt { font-size: .74rem; color: var(--muted); }
+    .profile-line dd { min-width: 0; }
+    .profile-track { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
+    .profile-track span { height: 5px; border-radius: 1px; background: #e7dacc; }
+    .profile-track .filled { background: var(--lot-ink); }
+    .lot-buy { align-self: end; }
+    fieldset { min-width: 0; padding: 0; margin: 0; border: 0; }
+    .weights { display: flex; gap: 6px; margin-bottom: 13px; }
+    .lot-buy .button { width: 100%; justify-content: space-between; min-height: 46px; gap: .55rem; padding-inline: .75rem; }
+    .lot-buy .button span:last-child { white-space: nowrap; }
+    .weight, .option { position: relative; }
+    .weight input, .option input, .visually-hidden {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+      clip-path: inset(50%); white-space: nowrap; border: 0;
+    }
+    .weight input:focus-visible + span, .option input:focus-visible + span { outline: 2px solid currentColor; outline-offset: 3px; }
+
+    .subscription { padding-block: clamp(48px, 6.4vw, 104px); background: var(--dark); color: var(--light-ink); }
+    .subscription-grid { display: grid; grid-template-columns: .92fr 1.08fr; align-items: center; gap: clamp(28px, 5.3vw, 90px); }
+    .subscription figure { min-width: 0; align-self: stretch; position: relative; background: #61422f; }
+    .subscription figure img { position: absolute; height: 100%; object-fit: cover; object-position: 52% 50%; }
+    .subscription .eyebrow { color: #edac89; }
+    .subscription .section-title { margin-top: .14em; font-size: clamp(2.45rem, 4.2vw, 4.6rem); }
+    .subscription .intro { max-width: 52ch; margin-top: .9rem; color: #e5cbbb; }
+    .builder { display: grid; gap: 16px; margin-top: 26px; }
+    .builder legend { margin-bottom: 7px; color: var(--light-ink); font-size: .86rem; font-weight: 600; }
+    .options { display: flex; flex-wrap: wrap; gap: 6px; }
+    .option span { min-height: 41px; border-color: #946e5d; color: #f7ebdc; }
+    .option:hover span { border-color: #edac89; }
+    .option input:checked + span { background: #efc5a9; border-color: #efc5a9; color: var(--dark); }
+    .builder-total { display: flex; align-items: center; justify-content: space-between; gap: 14px; border-top: 1px solid #946e5d; padding-top: 16px; margin-top: 3px; }
+    .builder-prices { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .65rem; }
+    .builder-price { font: 600 2rem/1.15 var(--display); letter-spacing: -.04em; }
+    .builder-prices s, .builder-note { color: #e5cbbb; font-size: .82rem; }
+    .button--light { background: #f3d9bd; color: var(--dark); }
+    .button--light:hover { background: #edb68d; }
+
+    .roasting { padding-block: clamp(68px, 8vw, 135px); }
+    .roasting-grid { display: grid; grid-template-columns: 1.04fr .96fr; gap: clamp(30px, 6vw, 104px); align-items: center; }
+    .roasting figure { background: #594036; }
+    .roasting img { height: auto; aspect-ratio: 1.16; object-fit: cover; }
+    .roasting .eyebrow { margin-bottom: 11px; color: var(--rust); }
+    .roasting .section-title { font-size: clamp(2.55rem, 4.15vw, 4.85rem); }
+    .roasting .section-title em { display: block; }
+    .roasting .intro { max-width: 45ch; margin: 18px 0 26px; color: var(--muted); }
+    .process > div { display: grid; grid-template-columns: 1fr 1.3fr; gap: 14px; padding: 13px 0; border-top: 1px solid var(--line); }
+    .process dt { font-weight: 600; }
+    .process dd { color: var(--muted); font-size: .9rem; }
+    .trust { padding-block: 34px 44px; border-top: 1px solid var(--line); }
+    .trust h2 { font: 600 clamp(1.8rem, 3vw, 2.8rem)/1.1 var(--display); letter-spacing: -.04em; margin-bottom: 24px; }
+    .trust-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(16px, 4vw, 54px); }
+    .trust-grid h3 { font-size: 1rem; font-weight: 700; }
+    .trust-grid p { margin-top: 5px; max-width: 39ch; color: var(--muted); font-size: .9rem; }
+
+    .footer { margin-top: 34px; padding: 40px 0 22px; color: var(--light-ink); background: var(--dark); }
+    .footer-inner { display: grid; grid-template-columns: 1.25fr 1fr 1fr auto; gap: 24px; align-items: start; }
+    .footer .brand { color: inherit; }
+    .footer .eyebrow { color: #edac89; margin-bottom: 5px; }
+    .footer address { font-size: .9rem; font-style: normal; }
+    .footer p { font-size: .9rem; }
+    .footer-end { margin-top: 33px; padding-top: 14px; border-top: 1px solid #946e5d; color: #e5cbbb; font-size: .75rem; }
+
+    .drawer {
+      position: fixed; inset: 0 0 0 auto; margin: 0; width: min(100%, 495px); max-width: none; height: 100%;
+      height: 100dvh; max-height: none; padding: 0; border: 0; background: var(--cream); color: var(--ink);
+    }
+    .drawer[open] { animation: slide-in .24s ease-out both; }
+    .drawer::backdrop { background: #271b157d; }
+    @keyframes slide-in { from { transform: translateX(100%); } to { transform: translateX(0); } }
+    .drawer-layout { display: flex; min-height: 100%; flex-direction: column; }
+    .drawer-head { position: sticky; z-index: 1; top: 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 22px 24px; border-bottom: 1px solid var(--line); background: var(--cream); }
+    .drawer-head h2 { font: 600 1.95rem/1.12 var(--display); letter-spacing: -.04em; }
+    .icon-button { display: grid; min-width: 36px; min-height: 36px; place-content: center; padding: 0 5px; border: 1px solid var(--line); border-radius: 3px; background: transparent; font-size: 1.2rem; }
+    .icon-button:hover:not(:disabled) { background: #efe3d5; }
+    .drawer-main { flex: 1; padding: 0 24px; }
+    .empty, .receipt { padding-block: 36px; }
+    .empty p, .receipt p { margin-bottom: 15px; color: var(--muted); }
+    .cart-list { list-style: none; padding: 0; margin: 0; }
+    .cart-item { display: grid; grid-template-columns: 1fr auto; align-items: start; gap: 10px 12px; padding: 17px 0; border-bottom: 1px solid var(--line); }
+    .cart-item h3 { font-size: .96rem; }
+    .cart-item p { color: var(--muted); font-size: .83rem; }
+    .cart-item strong { font-size: .93rem; white-space: nowrap; }
+    .quantity { display: flex; align-items: center; gap: 8px; }
+    .quantity span { min-width: 2ch; text-align: center; }
+    .remove, .back { border: 0; padding: 6px 0; background: transparent; text-decoration: underline; text-underline-offset: .22em; color: var(--muted); font-size: .82rem; }
+    .remove { justify-self: end; align-self: center; }
+    .drawer-summary { padding: 20px 24px 24px; border-top: 1px solid var(--line); background: #f7eee2; }
+    .delivery-status { color: var(--muted); font-size: .84rem; }
+    .delivery-meter { display: block; width: 100%; height: 6px; margin: 8px 0 14px; border: 0; appearance: none; background: #e4d1bf; color: var(--rust); }
+    .delivery-meter::-webkit-progress-bar { background: #e4d1bf; }
+    .delivery-meter::-webkit-progress-value { background: var(--rust); }
+    .delivery-meter::-moz-progress-bar { background: var(--rust); }
+    .summary-line { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; font-size: .9rem; }
+    .summary-line--total { margin-top: 8px; padding-top: 9px; border-top: 1px solid var(--line); font-size: 1.12rem; font-weight: 700; }
+    .drawer-summary > .button { width: 100%; margin-top: 14px; }
+    .checkout { display: grid; gap: 13px; padding-block: 13px 23px; }
+    .checkout .back { justify-self: start; }
+    .checkout label { display: grid; gap: 5px; font-size: .87rem; font-weight: 600; }
+    .checkout input { width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid #ae9481; border-radius: 3px; background: #fffdfa; color: var(--ink); }
+    .checkout p { color: var(--muted); font-size: .84rem; }
+    .receipt h3 { margin-bottom: 10px; font: 600 1.6rem/1.12 var(--display); }
+    .notice { position: fixed; z-index: 3; right: var(--gutter); bottom: 20px; max-width: min(350px, calc(100vw - var(--gutter) * 2)); padding: 12px 15px; background: var(--ink); color: var(--cream); border-radius: 3px; font-size: .88rem; box-shadow: 0 6px 24px #271b1533; }
+    noscript p { padding: 12px var(--gutter); background: #f0dfc8; }
+
+    @media (max-width: 1100px) {
+      .hero-fact { flex-wrap: wrap; gap: .15rem .65rem; }
+      .catalog-intro { align-items: start; flex-direction: column; }
+      .filters { justify-content: flex-start; }
+      .lots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .lot-head { min-height: 124px; }
+      .lot-name span { display: inline; }
+      .profile-line { grid-template-columns: minmax(90px, 1fr) 2fr; }
+    }
+    @media (max-width: 850px) {
+      .hero { grid-template-columns: 1fr 1fr; }
+      .hero-media { min-height: 370px; }
+      .subscription-grid, .roasting-grid { gap: 24px; }
+      .subscription-grid { grid-template-columns: .74fr 1.26fr; }
+      .builder-total { align-items: flex-start; flex-direction: column; }
+      .footer-inner { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 670px) {
+      html { scroll-padding-top: 117px; }
+      .header-inner { grid-template-columns: 1fr 1fr; gap: 0 10px; padding-top: 11px; }
+      .brand-name { font-size: 1.6rem; }
+      .brand-label { font-size: .51rem; }
+      .nav { grid-area: 2 / 1 / 3 / -1; justify-content: space-between; gap: 8px; padding: 10px 0; font-size: .82rem; }
+      .hero { grid-template-columns: 1fr; margin-top: 0; }
+      .hero-copy { padding: 34px 0 27px; }
+      .hero h1 { font-size: clamp(3.35rem, 10.1vw, 5rem); }
+      .hero-media { width: 100%; min-height: 0; aspect-ratio: 1.42; }
+      .hero-fact { flex-direction: column; padding: 10px clamp(7px, 2vw, 14px); }
+      .hero-fact strong { font-size: clamp(1.2rem, 4.4vw, 1.6rem); }
+      .hero-fact span { font-size: .73rem; line-height: 1.4; }
+      .subscription-grid, .roasting-grid { grid-template-columns: 1fr; }
+      .subscription figure { aspect-ratio: 1.45; }
+      .roasting img { aspect-ratio: 1.45; }
+      .trust-grid { grid-template-columns: 1fr; gap: 17px; }
+    }
+    @media (max-width: 500px) {
+      .lots { grid-template-columns: 1fr; }
+      .lot-head { min-height: auto; }
+      .notes { min-height: auto; }
+      .footer-inner { grid-template-columns: 1fr; gap: 20px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">К содержанию</a>
+  <header class="header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#main" aria-label="ТЕРРА, на главную">
+        <span class="brand-name">ТЕРРА</span><span class="brand-label" lang="en">TERRA ROASTERS</span>
+      </a>
+      <nav class="nav" aria-label="Разделы сайта">
+        <a href="#catalog">Зерно</a>
+        <a href="#subscription">Подписка</a>
+        <a href="#roasting">Обжарка</a>
+        <a href="#contacts">Контакты</a>
+      </nav>
+      <button class="button button--quiet cart-trigger" id="open-cart" type="button" aria-haspopup="dialog">
+        Корзина <span class="cart-count" id="cart-count">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="wrap" aria-labelledby="hero-title">
+      <div class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow">Москва · Хлебозавод</div>
+          <h1 id="hero-title">Среда пахнет <em>кофе.</em></h1>
+          <p>Спешелти-кофе с Хлебозавода. Закажите пачку на пробу или настройте доставку по подписке.</p>
+          <div class="hero-actions">
+            <a class="button button--primary" href="#subscription">Собрать подписку <span class="arrow" aria-hidden="true">↗</span></a>
+            <a class="button button--quiet" href="#catalog">Выбрать зерно</a>
+          </div>
+        </div>
+        <figure class="hero-media">
+          <img src="../../../briefs/assets/hero_espresso.png" alt="Эспрессо в керамической чашке на залитом солнцем столе" width="1659" height="948" fetchpriority="high">
+        </figure>
+      </div>
+      <div class="hero-facts" aria-label="Зерно, обжарка и доставка">
+        <div class="hero-fact"><strong>100%</strong><span>арабика спешелти</span></div>
+        <div class="hero-fact"><strong>Среда</strong><span>день обжарки</span></div>
+        <div class="hero-fact"><strong>24 часа</strong><span>доставка по Москве</span></div>
+      </div>
+    </section>
+
+    <section class="wrap catalog" id="catalog" aria-labelledby="catalog-title">
+      <div class="catalog-intro">
+        <div>
+          <h2 class="section-title" id="catalog-title">Зерно <em>по вкусу</em></h2>
+          <p>От шоколадного эспрессо до фильтра со вкусом чёрной смородины.</p>
+        </div>
+        <div class="filters" role="group" aria-label="Фильтр по способу заваривания">
+          <button class="filter" type="button" data-filter="all" aria-pressed="true">Все лоты</button>
+          <button class="filter" type="button" data-filter="espresso" aria-pressed="false">Эспрессо</button>
+          <button class="filter" type="button" data-filter="filter" aria-pressed="false">Фильтр</button>
+          <button class="filter" type="button" data-filter="universal" aria-pressed="false">Универсал</button>
+        </div>
+      </div>
+      <p class="visually-hidden" id="filter-status" role="status"></p>
+      <div class="lots" id="lots"></div>
+    </section>
+
+    <section class="subscription" id="subscription" aria-labelledby="subscription-title">
+      <div class="wrap subscription-grid">
+        <figure>
+          <img src="../../../briefs/assets/coffee_bags.png" alt="Три пачки кофе на светлом камне" width="1448" height="1086" loading="lazy">
+        </figure>
+        <div>
+          <div class="eyebrow">Подписка · −18% на каждую поставку</div>
+          <h2 class="section-title" id="subscription-title">Кофе в вашем ритме</h2>
+          <p class="intro">Подберём зерно под ваш вкус и способ заваривания. Вы решаете, сколько кофе и как часто привозить.</p>
+          <form class="builder" id="builder">
+            <div id="taste-options"></div>
+            <div id="brew-options"></div>
+            <div id="volume-options"></div>
+            <div id="interval-options"></div>
+            <div class="builder-total">
+              <div>
+                <div class="builder-prices" aria-live="polite">
+                  <output class="builder-price" id="subscription-price" for="taste-berry taste-nut taste-surprise volume-250 volume-500 volume-1000"></output>
+                  <s id="subscription-original"></s>
+                </div>
+                <p class="builder-note" id="subscription-cadence"></p>
+              </div>
+              <button class="button button--light" type="submit">Добавить подписку <span class="arrow" aria-hidden="true">↗</span></button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap roasting" id="roasting" aria-labelledby="roasting-title">
+      <div class="roasting-grid">
+        <figure>
+          <img src="../../../briefs/assets/roastery_drum.png" alt="Обжаренные кофейные зёрна в ростере" width="1672" height="941" loading="lazy">
+        </figure>
+        <div>
+          <div class="eyebrow">Наша обжарка</div>
+          <h2 class="section-title" id="roasting-title">Из ростера <em>в вашу чашку</em></h2>
+          <p class="intro">Весь кофе обжариваем на Хлебозаводе. Для каждого лота подбираем профиль под способ заваривания и вкус зерна.</p>
+          <dl class="process">
+            <div><dt>Для эспрессо</dt><dd>Плотная чашка со сладким послевкусием.</dd></div>
+            <div><dt>Для фильтра</dt><dd>Более лёгкое тело, яркие ягодные и фруктовые ноты.</dd></div>
+            <div><dt>Универсальная обжарка</dt><dd>Один лот для разных способов заваривания.</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap trust" aria-labelledby="trust-title">
+      <h2 id="trust-title">Перед заказом</h2>
+      <div class="trust-grid">
+        <div><h3>Доставка по Москве</h3><p>350 ₽ за доставку. При заказе от 3 000 ₽ привезём бесплатно.</p></div>
+        <div><h3>Первая поставка подписки</h3><p>Корзина считает зерно в розницу и первую поставку подписки вместе. Дальше действует выбранный график.</p></div>
+        <div><h3>Как читать профиль вкуса</h3><p>Чем больше заполненных делений, тем заметнее эта характеристика во вкусе.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer" id="contacts">
+    <div class="wrap footer-inner">
+      <a class="brand" href="#main" aria-label="ТЕРРА, наверх">
+        <span class="brand-name">ТЕРРА</span><span class="brand-label" lang="en">TERRA ROASTERS</span>
+      </a>
+      <address><div class="eyebrow">Обжарочный цех</div>Москва, Хлебозавод<br>Новодмитровская ул., 1</address>
+      <div>
+        <div class="eyebrow">Контакты</div>
+        <p><a href="mailto:hello@terra-roasters.example">hello@terra-roasters.example</a></p>
+        <p>Пн–пт, 10:00–18:00</p>
+      </div>
+      <a href="#main">Наверх <span class="arrow" aria-hidden="true">↑</span></a>
+    </div>
+    <div class="wrap footer-end">ТЕРРА · Московская обжарка кофе</div>
+  </footer>
+
+  <noscript><p>Для фильтра, подписки и корзины включите JavaScript в браузере.</p></noscript>
+  <div class="notice" id="notice" aria-hidden="true" hidden></div>
+  <div class="visually-hidden" id="cart-status" role="status"></div>
+
+  <dialog class="drawer" id="cart" aria-labelledby="cart-title">
+    <div class="drawer-layout">
+      <div class="drawer-head">
+        <h2 id="cart-title" tabindex="-1">Корзина</h2>
+        <button class="icon-button" id="close-cart" type="button" aria-label="Закрыть корзину">×</button>
+      </div>
+      <div class="drawer-main">
+        <div id="cart-view">
+          <div class="empty" id="cart-empty">
+            <p>В корзине пока ничего нет.</p>
+            <a class="button button--primary" id="shop-link" href="#catalog">Выбрать зерно</a>
+          </div>
+          <ul class="cart-list" id="cart-items" aria-label="Товары в корзине"></ul>
+        </div>
+        <form class="checkout" id="checkout" hidden>
+          <button class="back" id="back-to-cart" type="button">← К корзине</button>
+          <label>Имя <input name="name" autocomplete="given-name" required minlength="2" maxlength="70"></label>
+          <label>Телефон <input type="tel" name="phone" autocomplete="tel" required maxlength="24" placeholder="+7 999 123-45-67"></label>
+          <label>Адрес доставки в Москве <input name="address" autocomplete="street-address" required minlength="5" maxlength="180" placeholder="Улица, дом, квартира или офис"></label>
+          <p>Это пробное оформление. Подтверждение появится в этом окне. Оплата и отправка заказа недоступны.</p>
+        </form>
+        <div class="receipt" id="receipt" hidden>
+          <h3>Пробный заказ оформлен</h3>
+          <p id="receipt-details"></p>
+          <button class="button button--primary" id="finish" type="button">Продолжить покупки</button>
+        </div>
+      </div>
+      <div class="drawer-summary" id="cart-summary" hidden>
+        <p class="delivery-status" id="delivery-status"></p>
+        <progress class="delivery-meter" id="delivery-meter" max="3000" value="0" aria-label="До бесплатной доставки"></progress>
+        <dl aria-live="polite">
+          <div class="summary-line"><dt>Товары</dt><dd id="subtotal"></dd></div>
+          <div class="summary-line"><dt>Доставка</dt><dd id="delivery"></dd></div>
+          <div class="summary-line summary-line--total"><dt id="total-label">Итого</dt><dd id="total"></dd></div>
+        </dl>
+        <button class="button button--primary" id="start-checkout" type="button">Оформить заказ <span class="arrow" aria-hidden="true">→</span></button>
+        <button class="button button--primary" id="submit-checkout" type="submit" form="checkout" hidden>Подтвердить заказ</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    'use strict';
+
+    const lots = [
+      { id: 'guji', country: 'Эфиопия', region: 'Гуджи', method: 'filter', notes: 'Черника, бергамот, жасмин', profile: [4, 2, 4], prices: { 250: 1090, 1000: 3590 }, color: '#743d50', paper: '#eedce0' },
+      { id: 'huila', country: 'Колумбия', region: 'Уила', method: 'universal', notes: 'Красное яблоко, карамель, миндаль', profile: [3, 3, 4], prices: { 250: 990, 1000: 3290 }, color: '#805027', paper: '#eddfc7' },
+      { id: 'cerrado', country: 'Бразилия', region: 'Серрадо', method: 'espresso', notes: 'Молочный шоколад, фундук, ирис', profile: [2, 5, 4], prices: { 250: 890, 1000: 2990 }, color: '#75402f', paper: '#ebd6c9' },
+      { id: 'nyeri', country: 'Кения', region: 'Ньери', method: 'filter', notes: 'Чёрная смородина, грейпфрут, тростниковый сахар', profile: [5, 3, 3], prices: { 250: 1190, 1000: 3890 }, color: '#4d536b', paper: '#e1e1ea' },
+    ];
+    const methods = { espresso: 'Эспрессо', filter: 'Фильтр', universal: 'Универсал' };
+    const tasteLabels = { berry: 'Ягодный и яркий', nut: 'Шоколад и орех', surprise: 'Сюрприз обжарщика' };
+    const brewLabels = { espresso: 'Эспрессо', filter: 'Фильтр', ibrik: 'Турка', press: 'Френч-пресс' };
+    const weightLabels = { 250: '250 г', 500: '500 г', 1000: '1 кг' };
+    const intervalLabels = { weekly: 'Каждую неделю', fortnight: 'Раз в 2 недели', monthly: 'Раз в месяц' };
+    const subscriptionRates = {
+      berry: { 250: 1100, 500: 2000, 1000: 3600 },
+      nut: { 250: 900, 500: 1650, 1000: 3000 },
+      surprise: { 250: 1000, 500: 1850, 1000: 3300 },
+    };
+    const discountPercent = 18;
+    const freeDelivery = 3000;
+    const deliveryFee = 350;
+    const maxQuantity = 99;
+    const storageKey = 'terra-roasters-cart-v1';
+    const currency = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', maximumFractionDigits: 0 });
+    const money = (amount) => currency.format(amount);
+    const byId = (id) => document.getElementById(id);
+    const catalog = byId('lots');
+    const builder = byId('builder');
+    const drawer = byId('cart');
+    const cartTitle = byId('cart-title');
+    const cartItems = byId('cart-items');
+    const checkout = byId('checkout');
+
+    function renderCatalog() {
+      const profileLabels = ['Кислотность', 'Плотность', 'Сладость'];
+      catalog.innerHTML = lots.map((lot) => {
+        const name = `${lot.country} ${lot.region}`;
+        const profile = lot.profile.map((value, index) => {
+          const bars = Array.from({ length: 5 }, (_, step) => `<span${step < value ? ' class="filled"' : ''}></span>`).join('');
+          return `<div class="profile-line"><dt>${profileLabels[index]}</dt><dd>
+            <span class="visually-hidden">${value} из 5</span><span class="profile-track" aria-hidden="true">${bars}</span>
+          </dd></div>`;
+        }).join('');
+        const weights = [250, 1000].map((weight) => `<label class="weight">
+          <input type="radio" name="weight-${lot.id}" value="${weight}"${weight === 250 ? ' checked' : ''}>
+          <span>${weightLabels[weight]}</span>
+        </label>`).join('');
+        return `<article class="lot" data-lot="${lot.id}" data-method="${lot.method}" style="--lot-ink:${lot.color};--lot-paper:${lot.paper}">
+          <div class="lot-head">
+            <div class="eyebrow lot-method">${methods[lot.method]}</div>
+            <h3 class="lot-name">${lot.country} <span>${lot.region}</span></h3>
+          </div>
+          <div class="lot-body">
+            <p class="notes">${lot.notes}</p>
+            <dl class="profile">${profile}</dl>
+            <div class="lot-buy">
+              <fieldset class="weights"><legend class="visually-hidden">Вес: ${name}</legend>${weights}</fieldset>
+              <button class="button button--primary" type="button" data-add aria-label="В корзину: ${name}, ${money(lot.prices[250])}">
+                <span>В корзину</span><span data-lot-price>${money(lot.prices[250])}</span>
+              </button>
+            </div>
+          </div>
+        </article>`;
+      }).join('');
+    }
+
+    function renderOptions(name, label, options, selected) {
+      byId(`${name}-options`).innerHTML = `<fieldset>
+        <legend>${label}</legend>
+        <div class="options">${Object.entries(options).map(([value, title]) => `<label class="option">
+          <input id="${name}-${value}" type="radio" name="${name}" value="${value}"${value === selected ? ' checked' : ''}>
+          <span>${title}</span>
+        </label>`).join('')}</div>
+      </fieldset>`;
+    }
+
+    function subscriptionPrice(taste, volume) {
+      const original = subscriptionRates[taste][volume];
+      return { original, price: Math.round(original * (100 - discountPercent) / 100) };
+    }
+
+    function subscriptionSelection() {
+      const { taste, brew, volume, interval } = Object.fromEntries(new FormData(builder));
+      return { kind: 'subscription', taste, brew, volume: Number(volume), interval };
+    }
+
+    function updateSubscription() {
+      const { taste, volume, interval } = subscriptionSelection();
+      const { original, price } = subscriptionPrice(taste, volume);
+      byId('subscription-price').value = money(price);
+      byId('subscription-original').textContent = money(original);
+      byId('subscription-cadence').textContent = `За поставку · ${intervalLabels[interval].toLowerCase()}`;
+    }
+
+    function cartEntry(item) {
+      if (!item || typeof item !== 'object') return null;
+      if (item.kind === 'lot') {
+        const lot = lots.find(({ id }) => id === item.id);
+        if (!lot || !Object.hasOwn(lot.prices, item.weight)) return null;
+        return { key: `lot:${lot.id}:${item.weight}`, name: `${lot.country} ${lot.region}`, description: weightLabels[item.weight], price: lot.prices[item.weight] };
+      }
+      if (item.kind !== 'subscription'
+          || !Object.hasOwn(subscriptionRates, item.taste)
+          || !Object.hasOwn(subscriptionRates[item.taste], item.volume)
+          || !Object.hasOwn(brewLabels, item.brew)
+          || !Object.hasOwn(intervalLabels, item.interval)) return null;
+      return {
+        key: `subscription:${item.taste}:${item.brew}:${item.volume}:${item.interval}`,
+        name: 'Подписка на кофе',
+        description: [tasteLabels[item.taste], brewLabels[item.brew], weightLabels[item.volume], intervalLabels[item.interval].toLowerCase()].join(' · '),
+        price: subscriptionPrice(item.taste, item.volume).price,
+      };
+    }
+
+    function loadCart() {
+      const restored = new Map();
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
+        if (!Array.isArray(saved)) return restored;
+        for (const item of saved) {
+          const entry = cartEntry(item);
+          if (entry && Number.isInteger(item.quantity) && item.quantity >= 1 && item.quantity <= maxQuantity) {
+            restored.set(entry.key, item);
+          }
+        }
+      } catch {
+        // Keep the storefront usable when storage is disabled.
+      }
+      return restored;
+    }
+
+    const cart = loadCart();
+    let view = 'cart';
+    let noticeTimer;
+
+    function totals() {
+      let subtotal = 0;
+      let count = 0;
+      let hasSubscription = false;
+      for (const item of cart.values()) {
+        subtotal += cartEntry(item).price * item.quantity;
+        count += item.quantity;
+        if (item.kind === 'subscription') hasSubscription = true;
+      }
+      const delivery = count && subtotal < freeDelivery ? deliveryFee : 0;
+      return { subtotal, count, delivery, total: subtotal + delivery, hasSubscription };
+    }
+
+    function renderCart() {
+      const { subtotal, count, delivery, total, hasSubscription } = totals();
+      byId('cart-count').textContent = count;
+      byId('cart-empty').hidden = count > 0;
+      cartItems.innerHTML = Array.from(cart.values(), (item) => {
+        const { key, name, description, price } = cartEntry(item);
+        return `<li class="cart-item" data-key="${key}">
+          <div><h3>${name}</h3><p>${description}</p></div>
+          <strong>${money(price * item.quantity)}</strong>
+          <div class="quantity">
+            <button type="button" class="icon-button" data-action="minus" aria-label="Уменьшить количество: ${name}"${item.quantity === 1 ? ' disabled' : ''}>−</button>
+            <span aria-label="Количество">${item.quantity}</span>
+            <button type="button" class="icon-button" data-action="plus" aria-label="Увеличить количество: ${name}"${item.quantity === maxQuantity ? ' disabled' : ''}>+</button>
+          </div>
+          <button type="button" class="remove" data-action="remove" aria-label="Удалить: ${name}">Удалить</button>
+        </li>`;
+      }).join('');
+      byId('delivery-meter').value = Math.min(subtotal, freeDelivery);
+      byId('delivery-status').textContent = subtotal >= freeDelivery
+        ? 'Доставка по Москве бесплатна'
+        : `До бесплатной доставки осталось ${money(freeDelivery - subtotal)}`;
+      byId('subtotal').textContent = money(subtotal);
+      byId('delivery').textContent = delivery ? money(delivery) : 'Бесплатно';
+      byId('total-label').textContent = hasSubscription ? 'Итого за первый заказ' : 'Итого';
+      byId('total').textContent = money(total);
+      byId('cart-summary').hidden = count === 0 || view === 'receipt';
+    }
+
+    function saveCart() {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(Array.from(cart.values())));
+      } catch {
+        // Cart changes still apply for the current page.
+      }
+      renderCart();
+    }
+
+    function announce(message) {
+      const notice = byId('notice');
+      byId('cart-status').textContent = message;
+      notice.textContent = message;
+      notice.hidden = false;
+      clearTimeout(noticeTimer);
+      noticeTimer = setTimeout(() => { notice.hidden = true; }, 3400);
+    }
+
+    function addToCart(selection) {
+      const entry = cartEntry(selection);
+      const quantity = (cart.get(entry.key)?.quantity || 0) + 1;
+      if (quantity > maxQuantity) {
+        announce(`В корзине уже ${maxQuantity} шт. этой позиции`);
+        return;
+      }
+      cart.set(entry.key, { ...selection, quantity });
+      saveCart();
+      announce(`В корзине: ${entry.name} · ${entry.description}`);
+    }
+
+    function showView(next) {
+      view = next;
+      byId('cart-view').hidden = view !== 'cart';
+      checkout.hidden = view !== 'checkout';
+      byId('receipt').hidden = view !== 'receipt';
+      byId('start-checkout').hidden = view !== 'cart';
+      byId('submit-checkout').hidden = view !== 'checkout';
+      cartTitle.textContent = { cart: 'Корзина', checkout: 'Оформление', receipt: 'Подтверждение' }[view];
+      renderCart();
+      if (drawer.open) {
+        drawer.scrollTop = 0;
+        cartTitle.focus();
+      }
+    }
+
+    document.querySelector('.filters').addEventListener('click', (event) => {
+      const selected = event.target.closest('[data-filter]');
+      if (!selected) return;
+      for (const button of selected.parentElement.children) {
+        button.setAttribute('aria-pressed', String(button === selected));
+      }
+      let count = 0;
+      for (const card of catalog.children) {
+        card.hidden = selected.dataset.filter !== 'all' && card.dataset.method !== selected.dataset.filter;
+        if (!card.hidden) count += 1;
+      }
+      byId('filter-status').textContent = `Подходящих лотов: ${count}`;
+    });
+
+    catalog.addEventListener('change', (event) => {
+      const card = event.target.closest('[data-lot]');
+      const lot = lots.find(({ id }) => id === card.dataset.lot);
+      const price = money(lot.prices[event.target.value]);
+      card.querySelector('[data-lot-price]').textContent = price;
+      card.querySelector('[data-add]').setAttribute('aria-label', `В корзину: ${lot.country} ${lot.region}, ${price}`);
+    });
+
+    catalog.addEventListener('click', (event) => {
+      if (!event.target.closest('[data-add]')) return;
+      const card = event.target.closest('[data-lot]');
+      const weight = Number(card.querySelector('input:checked').value);
+      addToCart({ kind: 'lot', id: card.dataset.lot, weight });
+    });
+
+    builder.addEventListener('change', updateSubscription);
+    builder.addEventListener('submit', (event) => {
+      event.preventDefault();
+      addToCart(subscriptionSelection());
+    });
+
+    byId('open-cart').addEventListener('click', () => {
+      showView('cart');
+      drawer.showModal();
+      cartTitle.focus();
+    });
+    for (const id of ['close-cart', 'finish', 'shop-link']) {
+      byId(id).addEventListener('click', () => drawer.close());
+    }
+    let pointerOnBackdrop = false;
+    drawer.addEventListener('pointerdown', (event) => { pointerOnBackdrop = event.target === drawer; });
+    drawer.addEventListener('click', (event) => {
+      if (pointerOnBackdrop && event.target === drawer) drawer.close();
+      pointerOnBackdrop = false;
+    });
+
+    cartItems.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-action]');
+      if (!button) return;
+      const { key } = button.closest('[data-key]').dataset;
+      const { action } = button.dataset;
+      const item = cart.get(key);
+      if (action === 'remove') {
+        cart.delete(key);
+      } else {
+        item.quantity += action === 'plus' ? 1 : -1;
+      }
+      saveCart();
+      const row = Array.from(cartItems.children).find((candidate) => candidate.dataset.key === key);
+      const sameControl = row?.querySelector(`[data-action="${action}"]:not(:disabled)`);
+      (sameControl || row?.querySelector('button:not(:disabled)') || cartItems.querySelector('button:not(:disabled)') || byId('shop-link')).focus();
+    });
+
+    byId('start-checkout').addEventListener('click', () => showView('checkout'));
+    byId('back-to-cart').addEventListener('click', () => showView('cart'));
+    const { name: customerName, phone, address } = checkout.elements;
+    for (const input of [customerName, phone, address]) {
+      input.addEventListener('input', () => input.setCustomValidity(''));
+    }
+    checkout.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (cart.size === 0) return;
+      const digits = phone.value.replace(/\D/g, '');
+      customerName.setCustomValidity(customerName.value.trim().length >= 2 ? '' : 'Введите имя.');
+      phone.setCustomValidity(/^(?:[78])?\d{10}$/.test(digits) ? '' : 'Укажите российский номер телефона из 10 или 11 цифр.');
+      address.setCustomValidity(address.value.trim().length >= 5 ? '' : 'Укажите улицу и номер дома.');
+      if (!checkout.reportValidity()) return;
+
+      const orderNumber = crypto.getRandomValues(new Uint32Array(1))[0].toString(36).toUpperCase().padStart(7, '0');
+      const { total } = totals();
+      byId('receipt-details').textContent = `Номер ${orderNumber} · ${money(total)}. Заказ оформлен локально.`;
+      cart.clear();
+      saveCart();
+      checkout.reset();
+      showView('receipt');
+    });
+
+    renderCatalog();
+    renderOptions('taste', 'Вкус', tasteLabels, 'berry');
+    renderOptions('brew', 'Способ заваривания', brewLabels, 'filter');
+    renderOptions('volume', 'Объём', weightLabels, '250');
+    renderOptions('interval', 'Частота', intervalLabels, 'fortnight');
+    updateSubscription();
+    renderCart();
+  </script>
+</body>
+</html>

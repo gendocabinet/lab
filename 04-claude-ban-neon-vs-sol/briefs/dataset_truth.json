@@ -1,0 +1,350 @@
+{
+  "raw_rows_excluding_header": 860,
+  "unique_valid_orders": 820,
+  "duplicates_removed": 34,
+  "empty_rows_removed": 6,
+  "overall": {
+    "orders": 820,
+    "completed": 681,
+    "returns": 109,
+    "cancels": 30,
+    "return_rate_pct": 13.3,
+    "paper_revenue": 4183365,
+    "real_revenue": 3488385,
+    "net_profit": 360423,
+    "margin_pct": 10.3
+  },
+  "by_channel": {
+    "Поиск Яндекс": {
+      "orders": 209,
+      "completed": 188,
+      "returns": 15,
+      "cancels": 6,
+      "return_rate_pct": 7.2,
+      "paper_revenue": 1103850,
+      "real_revenue": 996170,
+      "net_profit": 164337,
+      "margin_pct": 16.5
+    },
+    "Telegram-каналы": {
+      "orders": 171,
+      "completed": 159,
+      "returns": 7,
+      "cancels": 5,
+      "return_rate_pct": 4.1,
+      "paper_revenue": 884855,
+      "real_revenue": 827975,
+      "net_profit": 191297,
+      "margin_pct": 23.1
+    },
+    "Таргет VK (Холодный)": {
+      "orders": 155,
+      "completed": 88,
+      "returns": 58,
+      "cancels": 9,
+      "return_rate_pct": 37.4,
+      "paper_revenue": 802430,
+      "real_revenue": 451730,
+      "net_profit": -293171,
+      "margin_pct": -64.9
+    },
+    "Органика / Повторные": {
+      "orders": 165,
+      "completed": 134,
+      "returns": 24,
+      "cancels": 7,
+      "return_rate_pct": 14.5,
+      "paper_revenue": 818720,
+      "real_revenue": 672340,
+      "net_profit": 198084,
+      "margin_pct": 29.5
+    },
+    "Блогеры и Reels": {
+      "orders": 120,
+      "completed": 112,
+      "returns": 5,
+      "cancels": 3,
+      "return_rate_pct": 4.2,
+      "paper_revenue": 573510,
+      "real_revenue": 540170,
+      "net_profit": 99876,
+      "margin_pct": 18.5
+    }
+  },
+  "by_city": {
+    "Москва": {
+      "orders": 327,
+      "completed": 288,
+      "returns": 29,
+      "cancels": 10,
+      "return_rate_pct": 8.9,
+      "paper_revenue": 1697030,
+      "real_revenue": 1511175,
+      "net_profit": 260793,
+      "margin_pct": 17.3
+    },
+    "Санкт-Петербург": {
+      "orders": 200,
+      "completed": 164,
+      "returns": 28,
+      "cancels": 8,
+      "return_rate_pct": 14.0,
+      "paper_revenue": 1013110,
+      "real_revenue": 820120,
+      "net_profit": 69122,
+      "margin_pct": 8.4
+    },
+    "Казань": {
+      "orders": 140,
+      "completed": 114,
+      "returns": 19,
+      "cancels": 7,
+      "return_rate_pct": 13.6,
+      "paper_revenue": 658135,
+      "real_revenue": 542180,
+      "net_profit": 69732,
+      "margin_pct": 12.9
+    },
+    "Екатеринбург": {
+      "orders": 153,
+      "completed": 115,
+      "returns": 33,
+      "cancels": 5,
+      "return_rate_pct": 21.6,
+      "paper_revenue": 815090,
+      "real_revenue": 614910,
+      "net_profit": -39224,
+      "margin_pct": -6.4
+    }
+  },
+  "by_category": {
+    "Керамика и посуда": {
+      "orders": 224,
+      "completed": 183,
+      "returns": 30,
+      "cancels": 11,
+      "return_rate_pct": 13.4,
+      "paper_revenue": 946680,
+      "real_revenue": 775150,
+      "net_profit": 124472,
+      "margin_pct": 16.1
+    },
+    "Текстиль для дома": {
+      "orders": 232,
+      "completed": 194,
+      "returns": 30,
+      "cancels": 8,
+      "return_rate_pct": 12.9,
+      "paper_revenue": 1162370,
+      "real_revenue": 968590,
+      "net_profit": 202681,
+      "margin_pct": 20.9
+    },
+    "Свечи и ароматы": {
+      "orders": 186,
+      "completed": 153,
+      "returns": 26,
+      "cancels": 7,
+      "return_rate_pct": 14.0,
+      "paper_revenue": 508710,
+      "real_revenue": 413510,
+      "net_profit": 3355,
+      "margin_pct": 0.8
+    },
+    "Крупный декор": {
+      "orders": 178,
+      "completed": 151,
+      "returns": 23,
+      "cancels": 4,
+      "return_rate_pct": 12.9,
+      "paper_revenue": 1565605,
+      "real_revenue": 1331135,
+      "net_profit": 29915,
+      "margin_pct": 2.2
+    }
+  },
+  "by_month": {
+    "1": {
+      "orders": 69,
+      "completed": 59,
+      "returns": 8,
+      "cancels": 2,
+      "return_rate_pct": 11.6,
+      "paper_revenue": 357660,
+      "real_revenue": 296680,
+      "net_profit": 54074,
+      "margin_pct": 18.2
+    },
+    "2": {
+      "orders": 62,
+      "completed": 51,
+      "returns": 9,
+      "cancels": 2,
+      "return_rate_pct": 14.5,
+      "paper_revenue": 320120,
+      "real_revenue": 255700,
+      "net_profit": 24573,
+      "margin_pct": 9.6
+    },
+    "3": {
+      "orders": 71,
+      "completed": 63,
+      "returns": 5,
+      "cancels": 3,
+      "return_rate_pct": 7.0,
+      "paper_revenue": 338400,
+      "real_revenue": 297760,
+      "net_profit": 65413,
+      "margin_pct": 22.0
+    },
+    "4": {
+      "orders": 66,
+      "completed": 58,
+      "returns": 6,
+      "cancels": 2,
+      "return_rate_pct": 9.1,
+      "paper_revenue": 331265,
+      "real_revenue": 289265,
+      "net_profit": 22874,
+      "margin_pct": 7.9
+    },
+    "5": {
+      "orders": 69,
+      "completed": 63,
+      "returns": 4,
+      "cancels": 2,
+      "return_rate_pct": 5.8,
+      "paper_revenue": 337540,
+      "real_revenue": 316140,
+      "net_profit": 63656,
+      "margin_pct": 20.1
+    },
+    "6": {
+      "orders": 69,
+      "completed": 52,
+      "returns": 12,
+      "cancels": 5,
+      "return_rate_pct": 17.4,
+      "paper_revenue": 348890,
+      "real_revenue": 270480,
+      "net_profit": 19486,
+      "margin_pct": 7.2
+    },
+    "7": {
+      "orders": 72,
+      "completed": 59,
+      "returns": 10,
+      "cancels": 3,
+      "return_rate_pct": 13.9,
+      "paper_revenue": 402305,
+      "real_revenue": 337435,
+      "net_profit": 47294,
+      "margin_pct": 14.0
+    },
+    "8": {
+      "orders": 68,
+      "completed": 52,
+      "returns": 14,
+      "cancels": 2,
+      "return_rate_pct": 20.6,
+      "paper_revenue": 352990,
+      "real_revenue": 270525,
+      "net_profit": -2977,
+      "margin_pct": -1.1
+    },
+    "9": {
+      "orders": 67,
+      "completed": 55,
+      "returns": 11,
+      "cancels": 1,
+      "return_rate_pct": 16.4,
+      "paper_revenue": 330860,
+      "real_revenue": 283010,
+      "net_profit": 25560,
+      "margin_pct": 9.0
+    },
+    "10": {
+      "orders": 71,
+      "completed": 58,
+      "returns": 9,
+      "cancels": 4,
+      "return_rate_pct": 12.7,
+      "paper_revenue": 383395,
+      "real_revenue": 314505,
+      "net_profit": 11822,
+      "margin_pct": 3.8
+    },
+    "11": {
+      "orders": 66,
+      "completed": 53,
+      "returns": 10,
+      "cancels": 3,
+      "return_rate_pct": 15.2,
+      "paper_revenue": 303945,
+      "real_revenue": 248050,
+      "net_profit": 5215,
+      "margin_pct": 2.1
+    },
+    "12": {
+      "orders": 70,
+      "completed": 58,
+      "returns": 11,
+      "cancels": 1,
+      "return_rate_pct": 15.7,
+      "paper_revenue": 375995,
+      "real_revenue": 308835,
+      "net_profit": 23433,
+      "margin_pct": 7.6
+    }
+  },
+  "holes": {
+    "hole_1_vk_cold": {
+      "orders": 155,
+      "completed": 88,
+      "returns": 58,
+      "cancels": 9,
+      "return_rate_pct": 37.4,
+      "paper_revenue": 802430,
+      "real_revenue": 451730,
+      "net_profit": -293171,
+      "margin_pct": -64.9
+    },
+    "hole_2_sale35_decor": {
+      "orders": 93,
+      "completed": 79,
+      "returns": 11,
+      "cancels": 3,
+      "return_rate_pct": 11.8,
+      "paper_revenue": 664755,
+      "real_revenue": 564525,
+      "net_profit": -117380,
+      "margin_pct": -20.8
+    },
+    "hole_3_ekb_aug_nov": {
+      "aug_nov": {
+        "orders": 47,
+        "completed": 30,
+        "returns": 14,
+        "cancels": 3,
+        "return_rate_pct": 29.8,
+        "paper_revenue": 224155,
+        "real_revenue": 150095,
+        "net_profit": -73027,
+        "margin_pct": -48.7
+      },
+      "other_months": {
+        "orders": 106,
+        "completed": 85,
+        "returns": 19,
+        "cancels": 2,
+        "return_rate_pct": 17.9,
+        "paper_revenue": 590935,
+        "real_revenue": 464815,
+        "net_profit": 33803,
+        "margin_pct": 7.3
+      },
+      "avg_shipping_aug_nov": 1998,
+      "avg_shipping_other": 545
+    }
+  }
+}

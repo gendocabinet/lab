@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>КОНТУР × Хлеб & Соль — Коммерческое предложение</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #111317;
+      --paper: #F7F4EE;
+      --ink: #16181D;
+      --muted: #5F6470;
+      --accent: #D9532F;
+      --green: #1D7A4C;
+      --line: #E0D9CE;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', system-ui, sans-serif;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .stage {
+      width: min(100vw, calc(100vh * 16 / 9));
+      aspect-ratio: 16 / 9;
+      position: relative;
+      background: var(--paper);
+      overflow: hidden;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.45);
+    }
+    .slide {
+      position: absolute; inset: 0;
+      padding: 58px 72px 74px;
+      display: none; flex-direction: column; justify-content: space-between;
+    }
+    .slide.active { display: flex; }
+    .slide.dark { background: #14171D; color: #F5F2EC; }
+    .slide.dark .muted { color: #9DA4B2; }
+    .slide.dark .card { background: #1E222B; border-color: #2C3240; }
+
+    .top-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 13px; text-transform: uppercase; letter-spacing: 0.14em; font-weight: 700;
+      color: var(--muted);
+    }
+    .brand-mark { color: var(--accent); }
+    .serif { font-family: 'Playfair Display', Georgia, serif; }
+    h1 { font-size: 62px; line-height: 1.04; letter-spacing: -0.02em; }
+    h2 { font-size: 42px; line-height: 1.08; letter-spacing: -0.02em; margin-bottom: 10px; }
+    .muted { color: var(--muted); }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+
+    .card {
+      background: #FFFFFF; border: 1px solid var(--line); border-radius: 16px; padding: 24px;
+    }
+    .big-num { font-size: 46px; font-weight: 800; line-height: 1; letter-spacing: -0.03em; margin-bottom: 10px; }
+    .red { color: var(--accent); }
+    .green { color: var(--green); }
+    .pill {
+      display: inline-block; padding: 6px 12px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; background: #FCECE7; color: var(--accent);
+    }
+    .step-badge {
+      display: inline-block; font-size: 12px; font-weight: 700; padding: 5px 12px;
+      border-radius: 999px; background: var(--ink); color: #fff; margin-bottom: 14px;
+    }
+    .list { list-style: none; display: grid; gap: 10px; font-size: 15px; margin-top: 12px; }
+    .list li { padding-left: 18px; position: relative; }
+    .list li::before { content: "•"; position: absolute; left: 0; color: var(--accent); font-weight: 800; }
+
+    .tariff-featured {
+      background: #16181D !important; color: #F7F4EE; border: 2px solid var(--accent) !important;
+      transform: translateY(-6px);
+    }
+    .tariff-featured .muted { color: #B4BAC6; }
+
+    /* Controls */
+    .controls {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 54px;
+      padding: 0 36px; display: flex; align-items: center; justify-content: space-between;
+      background: rgba(20, 23, 29, 0.92); color: #fff; font-size: 13px;
+    }
+    .dots { display: flex; gap: 8px; }
+    .dot {
+      width: 28px; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.22);
+      border: none; cursor: pointer; transition: background .2s;
+    }
+    .dot.active { background: var(--accent); }
+    .nav-btns { display: flex; gap: 10px; align-items: center; }
+    .c-btn {
+      background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.16);
+      color: #fff; padding: 6px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600;
+    }
+    .c-btn:hover { background: var(--accent); border-color: var(--accent); }
+
+    @media print {
+      body { height: auto; overflow: visible; background: #fff; display: block; }
+      .stage { width: 100%; aspect-ratio: auto; box-shadow: none; overflow: visible; }
+      .slide { position: relative; display: flex !important; page-break-after: always; height: 100vh; }
+      .controls { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage" id="deck">
+    <!-- Slide 1 -->
+    <section class="slide dark active">
+      <div class="top-bar">
+        <span class="brand-mark">КОНТУР · FOODTECH</span>
+        <span>КОММЕРЧЕСКОЕ ПРЕДЛОЖЕНИЕ · 2026</span>
+      </div>
+      <div style="max-width: 960px;">
+        <span class="pill" style="background:rgba(217,83,47,0.18); margin-bottom:22px;">Для сети пекарен «Хлеб &amp; Соль» · 14 точек</span>
+        <h1 style="margin-bottom:22px;">Возвращаем <span class="red">600 000 ₽/мес</span> прибыли с доставки за 90 дней</h1>
+        <p class="muted" style="font-size:21px; max-width:740px; line-height:1.45;">
+          Переводим до 45% заказов из агрегаторов в собственный Telegram Mini App с интеграцией iiko, СБП в два клика и реанимацией базы из 18 400 гостей.
+        </p>
+      </div>
+      <div class="grid-3">
+        <div class="card"><div style="font-size:28px; font-weight:800;">90 дней</div><div class="muted" style="font-size:14px;">Полный перезапуск прямого канала</div></div>
+        <div class="card"><div style="font-size:28px; font-weight:800; color:#4ADE80;">1,5–2 мес</div><div class="muted" style="font-size:14px;">Расчётная окупаемость проекта</div></div>
+        <div class="card"><div style="font-size:28px; font-weight:800;">10 дней</div><div class="muted" style="font-size:14px;">До первого кликабельного прототипа</div></div>
+      </div>
+    </section>
+
+    <!-- Slide 2 -->
+    <section class="slide">
+      <div class="top-bar"><span>02 · ДИАГНОЗ ТЕКУЩЕЙ СИТУАЦИИ</span><span class="brand-mark">ХЛЕБ &amp; СОЛЬ</span></div>
+      <div>
+        <h2>Сейчас агрегаторы забирают <span class="red">более 19 млн ₽ в год</span></h2>
+        <p class="muted" style="font-size:17px;">С каждого заказа на 1 180 ₽ платформа удерживает 378 ₽ (28% комиссии + 4% промо-поднятие).</p>
+      </div>
+      <div class="grid-4">
+        <div class="card">
+          <div class="big-num red">1,59 млн ₽</div>
+          <div style="font-weight:700; margin-bottom:6px;">Уходит платформам в месяц</div>
+          <p class="muted" style="font-size:13px;">4 200 заказов/мес через Яндекс Еду и Деливери при обороте 4,96 млн ₽.</p>
+        </div>
+        <div class="card">
+          <div class="big-num">&lt; 8%</div>
+          <div style="font-weight:700; margin-bottom:6px;">Доля своей доставки</div>
+          <p class="muted" style="font-size:13px;">Всего 340 заказов/мес: сайт на Тильде 2020 года грузится 7 секунд, корзина слетает.</p>
+        </div>
+        <div class="card">
+          <div class="big-num">18 400</div>
+          <div style="font-weight:700; margin-bottom:6px;">Спящая база в iiko</div>
+          <p class="muted" style="font-size:13px;">Телефоны офлайн-гостей уже собраны, но последняя рассылка была в 2024 году.</p>
+        </div>
+        <div class="card">
+          <div class="big-num red">420 тыс. ₽</div>
+          <div style="font-weight:700; margin-bottom:6px;">Списания выпечки в месяц</div>
+          <p class="muted" style="font-size:13px;">До 11% дневной витрины уходит в списание из-за просадки с 11:00 до 15:00.</p>
+        </div>
+      </div>
+      <div class="card" style="background:#16181D; color:#fff; display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:16px;">Главный вывод: вам не нужно искать новых клиентов — нужно переключить на себя тех, кто уже покупает ваш хлеб.</span>
+        <strong style="color:#F59E0B; white-space:nowrap;">Потери: ~2,01 млн ₽/мес</strong>
+      </div>
+    </section>
+
+    <!-- Slide 3 -->
+    <section class="slide">
+      <div class="top-bar"><span>03 · АРХИТЕКТУРА ПЕРЕТОКА</span><span class="brand-mark">КОНТУР</span></div>
+      <div>
+        <h2>Как переводим гостей из агрегаторов в прямой канал</h2>
+        <p class="muted" style="font-size:17px;">Быстрый заказ без скачивания приложения + понятная выгода для гостя с первого касания.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <span class="step-badge">Канал входа</span>
+          <h3 style="font-size:22px; margin-bottom:10px;">Telegram Mini App + Веб</h3>
+          <ul class="list muted">
+            <li>Вход по номеру телефона без паролей</li>
+            <li>Оплата через СБП в 2 клика</li>
+            <li>Живая синхронизация меню и стоп-листов с iiko</li>
+          </ul>
+        </div>
+        <div class="card">
+          <span class="step-badge" style="background:var(--accent);">Перехват трафика</span>
+          <h3 style="font-size:22px; margin-bottom:10px;">Вкладыш в каждый пакет</h3>
+          <ul class="list muted">
+            <li>Наклейка на 4 200 заказов агрегаторов ежемесячно</li>
+            <li>Оффер: свежий круассан + скидка 15% при прямом заказе</li>
+            <li>Конверсия перетока 20–25% уже в первый месяц</li>
+          </ul>
+        </div>
+        <div class="card">
+          <span class="step-badge" style="background:var(--green);">Удержание и витрина</span>
+          <h3 style="font-size:22px; margin-bottom:10px;">Кэшбэк 7% + Обеденные боксы</h3>
+          <ul class="list muted">
+            <li>Бонусы вместо вечных скидок и сжигания маржи</li>
+            <li>Триггеры по 18 400 контактам рядом с точкой</li>
+            <li>Предзаказ обеденных боксов 12:00–15:00 (−20%)</li>
+          </ul>
+        </div>
+      </div>
+      <div style="font-size:14px; color:var(--muted);">Результат: доля прямых заказов вырастает с 8% (340/мес) до 40–45% (1 800–2 000 заказов/мес).</div>
+    </section>
+
+    <!-- Slide 4 -->
+    <section class="slide">
+      <div class="top-bar"><span>04 · ДОРОЖНАЯ КАРТА НА 90 ДНЕЙ</span><span class="brand-mark">3 ЭТАПА</span></div>
+      <div>
+        <h2>Понятный план без долгостроя</h2>
+        <p class="muted" style="font-size:17px;">Первые прямые заказы и экономия на комиссиях начинаются уже на четвёртой неделе.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <span class="step-badge">Дни 1–30 · Быстрый фундамент</span>
+          <h3 style="font-size:21px; margin-bottom:8px;">Запуск витрины и перехвата</h3>
+          <ul class="list muted">
+            <li>Telegram Mini App и быстрый мобильный сайт</li>
+            <li>Интеграция iiko (меню, стоп-листы) и оплата СБП</li>
+            <li>Вкладыши и стикеры на пакеты агрегаторов</li>
+          </ul>
+          <div style="margin-top:18px; padding-top:12px; border-top:1px solid var(--line); font-weight:700; color:var(--green);">Итог: переток первых 20–25% гостей</div>
+        </div>
+        <div class="card">
+          <span class="step-badge">Дни 31–60 · Возвраты и витрина</span>
+          <h3 style="font-size:21px; margin-bottom:8px;">Работа с базой и списаниями</h3>
+          <ul class="list muted">
+            <li>Кэшбэк-бонусы 7% вместо ручных скидок</li>
+            <li>Триггеры в Telegram/SMS по базе 18 400 гостей</li>
+            <li>Запуск «Обеденных боксов» с 12:00 до 15:00</li>
+          </ul>
+          <div style="margin-top:18px; padding-top:12px; border-top:1px solid var(--line); font-weight:700; color:var(--green);">Итог: списания падают с 11% до 4–5%</div>
+        </div>
+        <div class="card">
+          <span class="step-badge">Дни 61–90 · Масштаб</span>
+          <h3 style="font-size:21px; margin-bottom:8px;">Геотаргет и сквозная аналитика</h3>
+          <ul class="list muted">
+            <li>Дашборд собственника по каждой из 14 точек</li>
+            <li>Геотаргет в радиусе 1,5 км вокруг пекарен</li>
+            <li>Оптимизация среднего чека и повторных покупок</li>
+          </ul>
+          <div style="margin-top:18px; padding-top:12px; border-top:1px solid var(--line); font-weight:700; color:var(--green);">Итог: 40–45% прямых заказов (до 2 000/мес)</div>
+        </div>
+      </div>
+      <div style="height:8px; background:#E6DFD5; border-radius:999px; overflow:hidden; display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px;">
+        <div style="background:var(--accent); border-radius:999px;"></div>
+        <div style="background:#E08A3C; border-radius:999px;"></div>
+        <div style="background:var(--green); border-radius:999px;"></div>
+      </div>
+    </section>
+
+    <!-- Slide 5 -->
+    <section class="slide">
+      <div class="top-bar"><span>05 · ФИНАНСОВАЯ МОДЕЛЬ</span><span class="brand-mark">ОКУПАЕМОСТЬ 1,5–2 МЕС</span></div>
+      <div>
+        <h2>Консервативный эффект к 4-му месяцу: <span class="green">+600 000 ₽/мес</span></h2>
+        <p class="muted" style="font-size:17px;">Считаем только подтверждённые рычаги: перевод 1 700 заказов/мес и сокращение списаний.</p>
+      </div>
+      <div class="grid-2" style="align-items:center;">
+        <div class="card">
+          <h3 style="font-size:20px; margin-bottom:18px;">Из чего складывается чистый плюс в месяц</h3>
+          <svg viewBox="0 0 520 230" width="100%" height="230">
+            <rect x="20" y="24" width="380" height="36" rx="8" fill="#FCECE7"></rect>
+            <rect x="20" y="24" width="320" height="36" rx="8" fill="#1D7A4C"></rect>
+            <text x="30" y="47" fill="#fff" font-size="13" font-weight="700">Экономия на комиссиях: +540 000 ₽</text>
+
+            <rect x="20" y="76" width="110" height="34" rx="8" fill="#D9532F"></rect>
+            <text x="142" y="98" fill="#16181D" font-size="13" font-weight="700">Минус курьерка и СБП: −130 000 ₽</text>
+
+            <rect x="20" y="126" width="160" height="34" rx="8" fill="#2E9B63"></rect>
+            <text x="192" y="148" fill="#16181D" font-size="13" font-weight="700">Обеденные боксы (списания): +190 000 ₽</text>
+
+            <line x1="20" y1="176" x2="500" y2="176" stroke="#E0D9CE" stroke-width="2"></line>
+            <rect x="20" y="188" width="440" height="38" rx="8" fill="#16181D"></rect>
+            <text x="34" y="212" fill="#4ADE80" font-size="15" font-weight="800">ИТОГО В КАРМАН СОБСТВЕННИКА: +600 000 ₽ / МЕС</text>
+          </svg>
+        </div>
+        <div style="display:grid; gap:16px;">
+          <div class="card">
+            <div class="big-num green">+410 000 ₽</div>
+            <div style="font-weight:700;">Чистая экономия на доставке</div>
+            <p class="muted" style="font-size:13px; margin-top:4px;">540 000 ₽ сэкономленных комиссий минус 130 000 ₽ на логистику и эквайринг.</p>
+          </div>
+          <div class="card">
+            <div class="big-num green">+190 000 ₽</div>
+            <div style="font-weight:700;">Возврат со списаний витрины</div>
+            <p class="muted" style="font-size:13px; margin-top:4px;">Обеденные боксы 12:00–15:00 режут списания с 11% до 4–5%.</p>
+          </div>
+          <div class="card" style="background:#ECF7F1; border-color:#B7E4CC;">
+            <div style="font-weight:800; color:#1D7A4C; font-size:18px;">+7,2 млн ₽ дополнительной прибыли за год</div>
+          </div>
+        </div>
+      </div>
+      <div></div>
+    </section>
+
+    <!-- Slide 6 -->
+    <section class="slide">
+      <div class="top-bar"><span>06 · ПОДТВЕРЖДЁННЫЕ КЕЙСЫ</span><span class="brand-mark">ОПЫТ В ФУДТЕХЕ</span></div>
+      <div>
+        <h2>Мы уже проходили этот путь с сетями пекарен и кофеен</h2>
+        <p class="muted" style="font-size:17px;">Три похожих проекта с реальным перетоком гостей из агрегаторов.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <span class="pill" style="margin-bottom:14px;">9 точек · Санкт-Петербург</span>
+          <h3 style="font-size:24px; margin-bottom:12px;">Сеть кофеен «Зерно и Пар»</h3>
+          <div class="big-num green">6% → 44%</div>
+          <p style="font-weight:600; margin-bottom:8px;">Доля прямых заказов за 11 недель</p>
+          <p class="muted" style="font-size:14px;">Сэкономили <strong>3,8 млн ₽</strong> на комиссиях агрегаторов за первые полгода.</p>
+        </div>
+        <div class="card">
+          <span class="pill" style="margin-bottom:14px;">6 точек · Казань</span>
+          <h3 style="font-size:24px; margin-bottom:12px;">Кондитерская «Мука»</h3>
+          <div class="big-num green">+1 120</div>
+          <p style="font-weight:600; margin-bottom:8px;">Повторных заказов/мес через Mini App</p>
+          <p class="muted" style="font-size:14px;">Списания выпечки снизились с <strong>13% до 4,8%</strong> благодаря дневным наборам.</p>
+        </div>
+        <div class="card">
+          <span class="pill" style="margin-bottom:14px;">Москва</span>
+          <h3 style="font-size:24px; margin-bottom:12px;">Бистро «Тёплый угол»</h3>
+          <div class="big-num green">38% базы</div>
+          <p style="font-weight:600; margin-bottom:8px;">Перевели на СБП-доставку за 60 дней</p>
+          <p class="muted" style="font-size:14px;">Средний чек вырос с <strong>980 до 1 290 ₽</strong> за счёт апсейла напитков в корзине.</p>
+        </div>
+      </div>
+      <div></div>
+    </section>
+
+    <!-- Slide 7 -->
+    <section class="slide">
+      <div class="top-bar"><span>07 · ТАРИФЫ И УСЛОВИЯ</span><span class="brand-mark">ВЫБОР ПАКЕТА</span></div>
+      <div>
+        <h2>Три формата запуска под ваши задачи</h2>
+        <p class="muted" style="font-size:16px;">Рекомендуем средний пакет — он закрывает и технический запуск, и реальный возврат базы.</p>
+      </div>
+      <div class="grid-3" style="align-items:stretch;">
+        <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <div style="font-size:13px; font-weight:700; color:var(--muted); margin-bottom:6px;">30 ДНЕЙ · ЕДИНОРАЗОВО</div>
+            <h3 style="font-size:24px; margin-bottom:8px;">Старт</h3>
+            <div style="font-size:34px; font-weight:800; margin-bottom:14px;">220 000 ₽</div>
+            <ul class="list muted" style="font-size:14px;">
+              <li>Telegram Mini App под бренд</li>
+              <li>Интеграция iiko + оплата СБП</li>
+              <li>Дизайн вкладышей в заказы</li>
+              <li>Без CRM-рассылок и геотаргета</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card tariff-featured" style="display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <span class="pill" style="background:var(--accent); color:#fff; margin-bottom:10px;">РЕКОМЕНДУЕМ · 90 ДНЕЙ</span>
+            <h3 style="font-size:26px; margin-bottom:6px;">Рост под ключ</h3>
+            <div style="font-size:36px; font-weight:800; margin-bottom:4px;">390 000 ₽</div>
+            <div class="muted" style="font-size:13px; margin-bottom:14px;">или 130 000 ₽ × 3 мес</div>
+            <ul class="list" style="font-size:14px; color:#E7E3DC;">
+              <li>Mini App + быстрый мобильный сайт + iiko</li>
+              <li>Бонусы 7% и реанимация базы 18 400 гостей</li>
+              <li>Запуск обеденных боксов и геотаргет 14 точек</li>
+              <li>Дашборд аналитики для собственника</li>
+            </ul>
+          </div>
+          <div style="margin-top:14px; padding:10px 12px; border-radius:10px; background:rgba(74,222,128,0.14); color:#4ADE80; font-size:12px; font-weight:700;">
+            Гарантия: ниже 30% прямых заказов за 90 дней — 4-й месяц ведём бесплатно
+          </div>
+        </div>
+
+        <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <div style="font-size:13px; font-weight:700; color:var(--muted); margin-bottom:6px;">90 ДНЕЙ + 3 МЕС СОПРОВОЖДЕНИЯ</div>
+            <h3 style="font-size:24px; margin-bottom:8px;">Партнёрство Enterprise</h3>
+            <div style="font-size:34px; font-weight:800; margin-bottom:14px;">590 000 ₽</div>
+            <ul class="list muted" style="font-size:14px;">
+              <li>Всё из пакета «Рост под ключ»</li>
+              <li>Нативная PWA-витрина и спецпроект под 15-ю точку</li>
+              <li>Фотосъёмка обновлённого меню</li>
+              <li>Выделенный продакт и еженедельная юнит-экономика</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div></div>
+    </section>
+
+    <!-- Slide 8 -->
+    <section class="slide dark">
+      <div class="top-bar"><span class="brand-mark">08 · КОМАНДА И СТАРТ</span><span>КОНТУР</span></div>
+      <div class="grid-2" style="align-items:center;">
+        <div>
+          <h2 style="font-size:48px; margin-bottom:18px;">Готовы стартовать в ближайший понедельник</h2>
+          <p class="muted" style="font-size:18px; margin-bottom:28px;">Уже через 10 дней покажем рабочий кликабельный прототип Mini App на реальном меню «Хлеб &amp; Соль».</p>
+          <div class="card" style="border-color:rgba(217,83,47,0.5);">
+            <div style="font-size:13px; color:#F59E0B; font-weight:700; margin-bottom:6px;">КОНТАКТ ДЛЯ ЗАПУСКА</div>
+            <div style="font-size:24px; font-weight:800; margin-bottom:8px;">Илья Громов · Агентство «КОНТУР»</div>
+            <div class="muted" style="font-size:16px;">hello@kontur-agency.ru · @kontur_foodtech · +7 (495) 842-19-30</div>
+          </div>
+        </div>
+        <div class="card">
+          <h3 style="font-size:22px; margin-bottom:16px;">Выделенная команда проекта (5 человек)</h3>
+          <ul class="list muted" style="font-size:16px; gap:14px;">
+            <li><strong style="color:#fff;">Илья — стратег</strong> (8 лет в фудтехе, юнит-экономика)</li>
+            <li><strong style="color:#fff;">Алина — продуктовый дизайнер</strong> (UI/UX Mini App и витрины)</li>
+            <li><strong style="color:#fff;">2 fullstack-разработчика</strong> (Mini App, iiko API, СБП)</li>
+            <li><strong style="color:#fff;">CRM-маркетолог</strong> (база 18 400 гостей, триггеры, геотаргет)</li>
+          </ul>
+        </div>
+      </div>
+      <div class="muted" style="font-size:13px;">Предложение подготовлено специально для сети пекарен «Хлеб &amp; Соль» · Нажмите «Печать / PDF» для сохранения копии</div>
+    </section>
+
+    <div class="controls">
+      <div id="slideCounter">Слайд 1 / 8</div>
+      <div class="dots" id="dots"></div>
+      <div class="nav-btns">
+        <button class="c-btn" id="prevBtn">← Назад</button>
+        <button class="c-btn" id="nextBtn">Вперёд →</button>
+        <button class="c-btn" onclick="window.print()">Печать / PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const dotsBox = document.getElementById('dots');
+    const counter = document.getElementById('slideCounter');
+    let cur = 0;
+
+    slides.forEach((_, idx) => {
+      const d = document.createElement('button');
+      d.className = 'dot' + (idx === 0 ? ' active' : '');
+      d.title = `Слайд ${idx + 1}`;
+      d.addEventListener('click', () => go(idx));
+      dotsBox.appendChild(d);
+    });
+
+    function go(i) {
+      cur = (i + slides.length) % slides.length;
+      slides.forEach((s, idx) => s.classList.toggle('active', idx === cur));
+      Array.from(dotsBox.children).forEach((d, idx) => d.classList.toggle('active', idx === cur));
+      counter.textContent = `Слайд ${cur + 1} / ${slides.length}`;
+    }
+
+    document.getElementById('prevBtn').addEventListener('click', () => go(cur - 1));
+    document.getElementById('nextBtn').addEventListener('click', () => go(cur + 1));
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); go(cur + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ТЕРРА — Обжарщик спешелти-кофе на Хлебозаводе</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F5EFE7;
+      --paper: #FBF8F3;
+      --ink: #17120F;
+      --muted: #665A51;
+      --line: #DFD3C3;
+      --accent: #B34A24;
+      --accent-hover: #8F3819;
+      --espresso: #1A130F;
+      --espresso-soft: #261C17;
+      --brass: #C6955A;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Manrope', system-ui, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    .serif { font-family: 'Cormorant Garamond', Georgia, serif; }
+    .container { max-width: 1440px; margin: 0 auto; padding: 0 56px; }
+
+    /* Top Roast Ticker */
+    .roast-bar {
+      background: var(--espresso); color: #EAE0D4; font-size: 12px;
+      letter-spacing: 0.08em; text-transform: uppercase; padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .roast-bar-inner {
+      display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    }
+    .pulse-dot {
+      display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+      background: #4ADE80; margin-right: 8px; box-shadow: 0 0 0 4px rgba(74,222,128,0.18);
+    }
+
+    /* Header */
+    header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(245, 239, 231, 0.92);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav {
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 78px;
+    }
+    .brand { text-decoration: none; color: var(--ink); display: inline-flex; flex-direction: column; }
+    .brand-main { font-family: 'Cormorant Garamond', serif; font-size: 30px; font-weight: 700; letter-spacing: 0.16em; line-height: 0.95; }
+    .brand-sub { font-size: 10px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--muted); margin-top: 3px; }
+    .nav-links { display: flex; gap: 36px; }
+    .nav-links a {
+      text-decoration: none; color: var(--ink); font-size: 13px; font-weight: 600;
+      letter-spacing: 0.04em; position: relative; padding: 4px 0;
+    }
+    .nav-links a::after {
+      content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+      background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .25s ease;
+    }
+    .nav-links a:hover::after { transform: scaleX(1); }
+    .nav-right { display: flex; justify-content: flex-end; align-items: center; gap: 16px; }
+    .cart-btn {
+      display: inline-flex; align-items: center; gap: 12px;
+      background: var(--ink); color: #FBF8F3; border: 1px solid var(--ink);
+      padding: 11px 20px; font-size: 13px; font-weight: 700; letter-spacing: 0.04em;
+      cursor: pointer; transition: all .2s;
+    }
+    .cart-btn:hover { background: var(--accent); border-color: var(--accent); }
+    .cart-badge {
+      background: var(--paper); color: var(--ink); min-width: 22px; height: 22px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 800;
+    }
+
+    /* Editorial Hero */
+    .hero { border-bottom: 1px solid var(--line); }
+    .hero-grid {
+      display: grid; grid-template-columns: 1.02fr 1.18fr; min-height: calc(100vh - 120px); max-height: 880px;
+    }
+    .hero-left {
+      padding: 64px 56px 56px 0; border-right: 1px solid var(--line);
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 12px;
+      font-size: 11px; text-transform: uppercase; letter-spacing: 0.2em;
+      color: var(--accent); font-weight: 800; margin-bottom: 24px;
+    }
+    .eyebrow::before { content: ""; width: 28px; height: 1px; background: var(--accent); }
+    .hero h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(64px, 6.2vw, 94px);
+      line-height: 0.94; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 28px;
+    }
+    .hero h1 em { color: var(--accent); font-style: italic; font-weight: 600; }
+    .hero-lead { font-size: 17px; color: var(--muted); max-width: 470px; margin-bottom: 36px; line-height: 1.6; }
+    .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 16px 30px; font-size: 14px; font-weight: 700; letter-spacing: 0.03em;
+      text-decoration: none; cursor: pointer; border: 1px solid transparent; transition: all .22s;
+    }
+    .btn-primary { background: var(--accent); color: #FFFDF9; }
+    .btn-primary:hover { background: var(--accent-hover); transform: translateY(-2px); }
+    .btn-outline { border-color: var(--ink); color: var(--ink); background: transparent; }
+    .btn-outline:hover { background: var(--ink); color: #FFFDF9; }
+
+    .hero-metrics {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid var(--line); padding-top: 26px; margin-top: 40px; gap: 20px;
+    }
+    .hm-val { font-family: 'Cormorant Garamond', serif; font-size: 38px; font-weight: 700; line-height: 1; }
+    .hm-lbl { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+    .hero-right { position: relative; overflow: hidden; margin-right: -56px; }
+    .hero-right img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 1.2s ease; }
+    .hero-right:hover img { transform: scale(1.03); }
+    .hero-caption {
+      position: absolute; left: 32px; right: 32px; bottom: 28px;
+      background: rgba(23, 18, 15, 0.84); backdrop-filter: blur(10px);
+      color: #FBF8F3; padding: 18px 24px;
+      display: flex; justify-content: space-between; align-items: center;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .hc-left strong { display: block; font-size: 14px; font-weight: 700; }
+    .hc-left span { font-size: 12px; color: #CBBDB0; }
+    .hc-badge {
+      font-size: 12px; font-weight: 700; color: #F5B98C;
+      border: 1px solid rgba(245, 185, 140, 0.35); padding: 6px 12px;
+    }
+
+    /* Catalog */
+    .section { padding: 92px 0; border-bottom: 1px solid var(--line); }
+    .sec-head {
+      display: flex; justify-content: space-between; align-items: flex-end; gap: 24px;
+      margin-bottom: 44px; flex-wrap: wrap;
+    }
+    .sec-head h2 {
+      font-family: 'Cormorant Garamond', serif; font-size: 56px; line-height: 0.98; font-weight: 600;
+    }
+    .filters { display: flex; gap: 8px; }
+    .f-btn {
+      padding: 11px 20px; border: 1px solid var(--line); background: var(--paper);
+      color: var(--muted); font-size: 13px; font-weight: 700; cursor: pointer; transition: all .2s;
+    }
+    .f-btn.active, .f-btn:hover { background: var(--ink); color: #FBF8F3; border-color: var(--ink); }
+
+    .catalog-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px;
+    }
+    .lot-card {
+      background: var(--paper); border: 1px solid var(--line);
+      display: flex; flex-direction: column; transition: transform .25s ease, box-shadow .25s ease;
+    }
+    .lot-card:hover { transform: translateY(-6px); box-shadow: 0 24px 48px rgba(23,18,15,0.09); }
+    .lot-banner {
+      height: 186px; position: relative; overflow: hidden; padding: 20px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+    }
+    .lot-banner-bg {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.24;
+      filter: contrast(1.08);
+    }
+    .lot-banner-top, .lot-banner-bot { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; }
+    .lot-code {
+      font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
+      padding: 5px 10px; background: rgba(251,248,243,0.92); color: var(--ink);
+    }
+    .lot-sca { font-size: 12px; font-weight: 800; color: #FFFDF9; background: rgba(23,18,15,0.75); padding: 4px 10px; }
+    .lot-origin {
+      font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 700;
+      color: #FFFDF9; line-height: 1; text-shadow: 0 2px 12px rgba(0,0,0,0.28);
+    }
+    .lot-body { padding: 22px; flex: 1; display: flex; flex-direction: column; }
+    .lot-meta { font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); font-weight: 700; margin-bottom: 8px; }
+    .lot-notes { font-size: 14px; color: var(--ink); font-weight: 500; margin-bottom: 18px; min-height: 42px; }
+
+    /* Taste bars + Radar */
+    .taste-box { display: grid; grid-template-columns: 1fr 78px; gap: 14px; align-items: center; margin-bottom: 18px; }
+    .bars { display: grid; gap: 7px; }
+    .bar-row { display: grid; grid-template-columns: 74px 1fr; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); }
+    .bar-seg { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
+    .seg { height: 5px; background: #E6DDD1; }
+    .seg.on { background: var(--accent); }
+
+    .recipe-toggle {
+      background: transparent; border: none; border-top: 1px dashed var(--line);
+      padding: 10px 0; text-align: left; font-size: 12px; font-weight: 700; color: var(--muted);
+      cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+    }
+    .recipe-toggle:hover { color: var(--accent); }
+    .recipe-panel {
+      display: none; background: var(--bg); padding: 12px; font-size: 12px; color: var(--ink);
+      margin-bottom: 14px; border-left: 2px solid var(--accent);
+    }
+    .recipe-panel.open { display: block; }
+
+    .weight-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; margin-top: auto; }
+    .w-btn {
+      padding: 9px; border: 1px solid var(--line); background: transparent;
+      font-size: 12px; font-weight: 700; cursor: pointer; color: var(--muted); transition: all .18s;
+    }
+    .w-btn.active { background: var(--ink); color: #FBF8F3; border-color: var(--ink); }
+
+    .lot-foot {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-top: 14px; border-top: 1px solid var(--line);
+    }
+    .price { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .add-btn {
+      background: var(--accent); color: #fff; border: none; padding: 11px 18px;
+      font-size: 13px; font-weight: 700; cursor: pointer; transition: background .2s;
+    }
+    .add-btn:hover { background: var(--ink); }
+
+    /* Full-Bleed Dark Subscription Studio */
+    .sub-section { background: var(--espresso); color: #F5EFE7; padding: 96px 0; }
+    .sub-grid {
+      display: grid; grid-template-columns: 0.95fr 1.15fr; gap: 64px; align-items: stretch;
+    }
+    .sub-visual {
+      position: relative; display: flex; flex-direction: column;
+      border: 1px solid rgba(255,255,255,0.12); overflow: hidden; background: var(--espresso-soft);
+    }
+    .sub-visual img { width: 100%; flex: 1; min-height: 420px; object-fit: cover; display: block; }
+    .sub-live-card {
+      padding: 28px 32px; background: var(--espresso-soft); border-top: 1px solid rgba(255,255,255,0.1);
+    }
+    .live-pill {
+      display: inline-block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.16em;
+      color: var(--brass); font-weight: 800; margin-bottom: 12px;
+    }
+    .live-summary-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px 24px; font-size: 13px; color: #C7B9AC;
+    }
+    .live-summary-grid strong { display: block; color: #FBF8F3; font-size: 15px; margin-top: 2px; }
+
+    .sub-controls h2 {
+      font-family: 'Cormorant Garamond', serif; font-size: 58px; line-height: 0.98;
+      color: #FBF8F3; margin-bottom: 14px;
+    }
+    .sub-controls h2 em { color: var(--brass); font-style: italic; }
+    .sub-lead { color: #B8A99B; font-size: 15px; margin-bottom: 34px; max-width: 540px; }
+    .sub-group { margin-bottom: 24px; }
+    .sub-label {
+      display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.16em;
+      color: var(--brass); font-weight: 800; margin-bottom: 10px;
+    }
+    .opt-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .opt-btn {
+      padding: 12px 18px; border: 1px solid rgba(255,255,255,0.18); background: transparent;
+      color: #E7DDD3; font-size: 13px; font-weight: 600; cursor: pointer; transition: all .18s;
+    }
+    .opt-btn:hover { border-color: var(--brass); }
+    .opt-btn.active { background: #F5EFE7; color: var(--espresso); border-color: #F5EFE7; font-weight: 800; }
+
+    .sub-checkout {
+      margin-top: 32px; padding-top: 26px; border-top: 1px solid rgba(255,255,255,0.14);
+      display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap;
+    }
+    .sub-price { font-family: 'Cormorant Garamond', serif; font-size: 52px; font-weight: 700; color: #FBF8F3; line-height: 1; }
+    .sub-old { font-size: 18px; color: #8F8073; text-decoration: line-through; margin-left: 10px; }
+    .sub-save { font-size: 13px; color: var(--brass); margin-top: 6px; }
+
+    /* Roastery */
+    .roast-grid { display: grid; grid-template-columns: 1.15fr 0.95fr; gap: 64px; align-items: center; }
+    .roast-img { position: relative; overflow: hidden; border: 1px solid var(--line); }
+    .roast-img img { width: 100%; height: 500px; object-fit: cover; display: block; }
+    .roast-stats {
+      display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line);
+      border-left: 1px solid var(--line); margin-top: 32px;
+    }
+    .rs-item {
+      padding: 22px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
+      background: var(--paper);
+    }
+    .rs-item strong { display: block; font-family: 'Cormorant Garamond', serif; font-size: 42px; color: var(--accent); line-height: 1; }
+    .rs-item span { display: block; font-size: 13px; color: var(--muted); margin-top: 6px; }
+
+    /* Reviews */
+    .reviews-grid { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+    .rev-card {
+      padding: 34px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
+      background: var(--paper); display: flex; flex-direction: column; justify-content: space-between; gap: 20px;
+    }
+    .rev-quote { font-family: 'Cormorant Garamond', serif; font-size: 24px; line-height: 1.3; color: var(--ink); }
+    .rev-meta { font-size: 13px; color: var(--muted); font-weight: 600; }
+
+    /* Footer */
+    footer { padding: 52px 0; background: var(--paper); font-size: 14px; color: var(--muted); }
+    .foot-grid { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 36px; }
+    .foot-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.16em; color: var(--ink); font-weight: 800; margin-bottom: 12px; }
+
+    /* Drawer */
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(20, 14, 10, 0.52);
+      opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 80;
+    }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+    .drawer {
+      position: fixed; top: 0; right: 0; bottom: 0; width: 460px; max-width: 94vw;
+      background: var(--paper); z-index: 90; transform: translateX(100%);
+      transition: transform .28s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex; flex-direction: column; border-left: 1px solid var(--line);
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer-head {
+      padding: 24px 28px; border-bottom: 1px solid var(--line);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .drawer-head h3 { font-family: 'Cormorant Garamond', serif; font-size: 32px; }
+    .close-btn { background: none; border: none; font-size: 28px; cursor: pointer; color: var(--muted); }
+    .drawer-body { padding: 22px 28px; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+    .cart-item {
+      border: 1px solid var(--line); background: var(--bg); padding: 14px 16px;
+      display: flex; justify-content: space-between; gap: 12px; align-items: center;
+    }
+    .qty-ctrl { display: inline-flex; align-items: center; gap: 8px; }
+    .qty-btn {
+      width: 28px; height: 28px; border: 1px solid var(--line); background: var(--paper);
+      cursor: pointer; font-weight: 800;
+    }
+    .drawer-foot { padding: 22px 28px; border-top: 1px solid var(--line); background: var(--bg); }
+    .ship-track { height: 4px; background: var(--line); margin: 8px 0 14px; overflow: hidden; }
+    .ship-fill { height: 100%; background: var(--accent); transition: width .3s ease; }
+    .checkout-form { display: grid; gap: 10px; margin-top: 12px; }
+    .checkout-form input {
+      padding: 12px 14px; border: 1px solid var(--line); background: var(--paper);
+      font-family: inherit; font-size: 14px;
+    }
+    .toast {
+      position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(18px);
+      background: var(--espresso); color: #FBF8F3; padding: 13px 24px;
+      font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none;
+      transition: all .25s; z-index: 100; border: 1px solid rgba(198,149,90,0.4);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 1180px) {
+      .container { padding: 0 28px; }
+      .catalog-grid { grid-template-columns: repeat(2, 1fr); }
+      .hero-grid, .sub-grid, .roast-grid, .reviews-grid, .foot-grid { grid-template-columns: 1fr; }
+      .hero-left { border-right: none; padding-right: 0; }
+      .hero-right { margin-right: 0; height: 480px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="roast-bar">
+    <div class="container roast-bar-inner">
+      <div><span class="pulse-dot"></span>Принимаем заказы в обжарку среды · Партия №49</div>
+      <div id="roastCountdown">До закрытия батча: 1 д 14 ч · Бесплатная доставка по Москве от 3 000 ₽</div>
+    </div>
+  </div>
+
+  <header>
+    <div class="container nav">
+      <a href="#" class="brand">
+        <span class="brand-main">ТЕРРА</span>
+        <span class="brand-sub">TERRA ROASTERS · MOSCOW</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#catalog">Зерно</a>
+        <a href="#subscription">Подписка −18%</a>
+        <a href="#roastery">Цех</a>
+        <a href="#reviews">Отзывы</a>
+      </nav>
+      <div class="nav-right">
+        <button class="cart-btn" id="openCartBtn">
+          <span>Корзина</span>
+          <span class="cart-badge" id="cartCount">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-left">
+          <div>
+            <div class="eyebrow">Спешелти-цех на Хлебозаводе</div>
+            <h1>Обжарено <em>в среду.</em><br />У вас в четверг.</h1>
+            <p class="hero-lead">Жарим микролоты арабики 85+ SCA малыми партиями по 15 кг — ровно под заказы недели. Без складской пыли и горелого вкуса масс-маркета.</p>
+            <div class="hero-actions">
+              <a href="#subscription" class="btn btn-primary">Собрать подписку −18% →</a>
+              <a href="#catalog" class="btn btn-outline">Выбрать лот</a>
+            </div>
+          </div>
+          <div class="hero-metrics">
+            <div><div class="hm-val">Среда</div><div class="hm-lbl">Единый день свежей обжарки</div></div>
+            <div><div class="hm-val">24 ч</div><div class="hm-lbl">Курьером по Москве</div></div>
+            <div><div class="hm-val">100%</div><div class="hm-lbl">Арабика класса спешелти</div></div>
+          </div>
+        </div>
+        <div class="hero-right">
+          <img src="../../../briefs/assets/hero_espresso.png" alt="Свежий эспрессо ТЕРРА" />
+          <div class="hero-caption">
+            <div class="hc-left">
+              <strong>В чашке: Эфиопия Гуджи, натуральная обработка</strong>
+              <span>Черника, бергамот и тёмный мёд · высота 2 100 м</span>
+            </div>
+            <div class="hc-badge">87.5 SCA</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="catalog">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <div class="eyebrow">Сезонный урожай 2026</div>
+            <h2>Четыре авторских лота</h2>
+          </div>
+          <div class="filters" id="catalogFilters">
+            <button class="f-btn active" data-filter="all">Все лоты (4)</button>
+            <button class="f-btn" data-filter="espresso">Эспрессо</button>
+            <button class="f-btn" data-filter="filter">Фильтр</button>
+            <button class="f-btn" data-filter="omni">Универсал</button>
+          </div>
+        </div>
+        <div class="catalog-grid" id="catalogGrid"></div>
+      </div>
+    </section>
+
+    <section class="sub-section" id="subscription">
+      <div class="container sub-grid">
+        <div class="sub-visual">
+          <img src="../../../briefs/assets/coffee_bags.png" alt="Пачки свежеобжаренного кофе ТЕРРА" />
+          <div class="sub-live-card">
+            <div class="live-pill">Ваш персональный набор</div>
+            <div class="live-summary-grid">
+              <div>Профиль<strong id="sumProfile">Ягодный и яркий</strong></div>
+              <div>Заваривание<strong id="sumBrew">Эспрессо</strong></div>
+              <div>Объём пачки<strong id="sumWeight">250 г</strong></div>
+              <div>График доставки<strong id="sumFreq">Раз в 2 недели</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sub-controls">
+          <div class="eyebrow" style="color:var(--brass);">Подписка на свежее зерно</div>
+          <h2>Кофе приходит раньше, чем <em>пустеет</em> банка</h2>
+          <p class="sub-lead">Постоянная скидка 18% на каждую доставку. В любой момент можно поставить паузу, сменить вкус или перенести дату в один клик.</p>
+
+          <div class="sub-group">
+            <span class="sub-label">01 · Вкусовой профиль</span>
+            <div class="opt-row" data-group="profile">
+              <button class="opt-btn active" data-val="Ягодный и яркий">Ягодный и яркий</button>
+              <button class="opt-btn" data-val="Шоколад и орех">Шоколад и орех</button>
+              <button class="opt-btn" data-val="Сюрприз обжарщика">Сюрприз обжарщика</button>
+            </div>
+          </div>
+
+          <div class="sub-group">
+            <span class="sub-label">02 · Способ заваривания</span>
+            <div class="opt-row" data-group="brew">
+              <button class="opt-btn active" data-val="Эспрессо">Эспрессо</button>
+              <button class="opt-btn" data-val="Фильтр">Фильтр</button>
+              <button class="opt-btn" data-val="Турка">Турка</button>
+              <button class="opt-btn" data-val="Френч-пресс">Френч-пресс</button>
+            </div>
+          </div>
+
+          <div class="sub-group">
+            <span class="sub-label">03 · Объём на доставку</span>
+            <div class="opt-row" data-group="weight">
+              <button class="opt-btn active" data-val="250 г" data-price="1190">250 г</button>
+              <button class="opt-btn" data-val="500 г" data-price="2250">500 г</button>
+              <button class="opt-btn" data-val="1 кг" data-price="4100">1 кг</button>
+            </div>
+          </div>
+
+          <div class="sub-group">
+            <span class="sub-label">04 · Частота доставки</span>
+            <div class="opt-row" data-group="freq">
+              <button class="opt-btn" data-val="Каждую неделю">Каждую неделю</button>
+              <button class="opt-btn active" data-val="Раз в 2 недели">Раз в 2 недели</button>
+              <button class="opt-btn" data-val="Раз в месяц">Раз в месяц</button>
+            </div>
+          </div>
+
+          <div class="sub-checkout">
+            <div>
+              <div>
+                <span class="sub-price" id="subFinalPrice">976 ₽</span>
+                <span class="sub-old" id="subOldPrice">1 190 ₽</span>
+              </div>
+              <div class="sub-save" id="subSaveText">Экономия 214 ₽ с каждой доставкой (−18%)</div>
+            </div>
+            <button class="btn btn-primary" id="addSubBtn">Оформить подписку →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="roastery">
+      <div class="container roast-grid">
+        <div class="roast-img">
+          <img src="../../../briefs/assets/roastery_drum.png" alt="Обжарка кофе в чугунном ростере" />
+        </div>
+        <div>
+          <div class="eyebrow">Производство · Хлебозавод №9</div>
+          <h2 class="serif" style="font-size:54px; line-height:0.98; margin-bottom:20px;">Контроль профиля по секундам, а не на глаз</h2>
+          <p style="color:var(--muted); font-size:16px; line-height:1.65;">
+            Каждая партия проходит через чугунный барабанный ростер с датчиками температуры зерна и воздуха. В среду днём обжарщик и Q-грейдер пробуют каждую закладку на каппинге — в пачки с клапаном дегазации попадает только чистая сладкая чашка.
+          </p>
+          <div class="roast-stats">
+            <div class="rs-item"><strong>15 кг</strong><span>Малый батч для ровного развития зерна</span></div>
+            <div class="rs-item"><strong>24 часа</strong><span>Срок доставки после остывания партии</span></div>
+            <div class="rs-item"><strong>100%</strong><span>Прямая прослеживаемость до станции мытья</span></div>
+            <div class="rs-item"><strong>4.9 / 5</strong><span>Оценка 640 постоянных подписчиков</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="reviews" style="border-bottom:none;">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <div class="eyebrow">Доверие</div>
+            <h2>Что говорят те, кто пьёт ТЕРРА дома и в студии</h2>
+          </div>
+        </div>
+        <div class="reviews-grid">
+          <article class="rev-card">
+            <p class="rev-quote">«Эфиопия Гуджи в воронке V60 наконец раскрылась чистой черникой без аптечной горечи. Беру 500 г каждые две недели — стабильность от партии к партии идеальная.»</p>
+            <div class="rev-meta">Дмитрий Соколов · архитектор, подписка 8 месяцев</div>
+          </article>
+          <article class="rev-card">
+            <p class="rev-quote">«Перевели дизайн-студию на килограммовую подписку ТЕРРА. Ребята в восторге от Колумбии Уила в фильтре, а наклейка с датой вчерашней обжарки реально радует.»</p>
+            <div class="rev-meta">Анна Морозова · арт-директор, Хлебозавод</div>
+          </article>
+          <article class="rev-card">
+            <p class="rev-quote">«Бразилия Серрадо в домашней рожковой машине даёт плотный ореховый эспрессо с шоколадным послевкусием. Рецепт из карточки лота сразу попал в точку.»</p>
+            <div class="rev-meta">Алексей Ковалёв · домашний бариста</div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container foot-grid">
+      <div>
+        <div class="brand-main" style="font-size:26px; color:var(--ink);">ТЕРРА</div>
+        <div style="margin-top:8px;">Обжарщик спешелти-кофе в Москве. Обжарка каждую среду, доставка в четверг.</div>
+      </div>
+      <div>
+        <div class="foot-title">Обжарочный цех</div>
+        <div>Москва, Новодмитровская ул., 1, стр. 16 (Хлебозавод)</div>
+        <div>Ежедневно 09:00 — 21:00</div>
+      </div>
+      <div>
+        <div class="foot-title">Связь и заказы</div>
+        <div>hello@terra-roasters.ru</div>
+        <div>+7 (495) 740-28-14 · @terra_roasters</div>
+      </div>
+    </div>
+  </footer>
+
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="cartDrawer">
+    <div class="drawer-head">
+      <h3>Ваш заказ</h3>
+      <button class="close-btn" id="closeCartBtn">×</button>
+    </div>
+    <div class="drawer-body" id="cartItems"></div>
+    <div class="drawer-foot">
+      <div style="font-size:13px; color:var(--muted);" id="freeShipText">Бесплатная доставка по Москве от 3 000 ₽</div>
+      <div class="ship-track"><div class="ship-fill" id="shipFill" style="width:0%"></div></div>
+      <div style="display:flex; justify-content:space-between; font-size:19px; font-weight:800; margin-bottom:10px;">
+        <span>Итого к оплате</span>
+        <span id="cartTotal">0 ₽</span>
+      </div>
+      <form class="checkout-form" id="checkoutForm">
+        <input type="text" id="custName" placeholder="Ваше имя" required />
+        <input type="tel" id="custPhone" placeholder="+7 (999) 000-00-00" required />
+        <input type="text" id="custAddr" placeholder="Адрес доставки в Москве" required />
+        <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">Подтвердить заказ →</button>
+      </form>
+      <div id="orderSuccess" style="display:none; padding:14px; background:#E6F4EA; color:#185227; font-size:13px; font-weight:700; margin-top:10px; border-left:3px solid #185227;"></div>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const LOTS = [
+      {
+        id: 'ethiopia', code: 'LOT 01 · ФИЛЬТР', name: 'Эфиопия Гуджи', method: 'filter', score: '87.5 SCA',
+        process: 'Натуральная обработка · 2 100 м',
+        notes: 'Спелая черника, бергамот, жасмин и цветочный мёд',
+        acid: 4, body: 3, sweet: 5, p250: 1290, p1000: 4450,
+        grad: 'linear-gradient(135deg, #432838 0%, #7C3D46 100%)',
+        cropPos: '10% 50%',
+        recipe: 'Воронка V60: 18 г зерна на 300 мл воды 93 °C, 3 вливания, общее время 2:45.'
+      },
+      {
+        id: 'colombia', code: 'LOT 02 · УНИВЕРСАЛ', name: 'Колумбия Уила', method: 'omni', score: '86.5 SCA',
+        process: 'Мытая обработка · 1 850 м',
+        notes: 'Красный апельсин, жжёная карамель и молочный шоколад',
+        acid: 3, body: 4, sweet: 5, p250: 1190, p1000: 4100,
+        grad: 'linear-gradient(135deg, #5B3422 0%, #A9522B 100%)',
+        cropPos: '90% 45%',
+        recipe: 'Аэропресс / Эспрессо: 18.5 г → 38 г напитка за 28 сек при 92.5 °C.'
+      },
+      {
+        id: 'brazil', code: 'LOT 03 · ЭСПРЕССО', name: 'Бразилия Серрадо', method: 'espresso', score: '85.0 SCA',
+        process: 'Пульп-нэчурал · 1 150 м',
+        notes: 'Жареный фундук, тёмный какао и сливочная ириска',
+        acid: 2, body: 5, sweet: 4, p250: 990, p1000: 3450,
+        grad: 'linear-gradient(135deg, #221C18 0%, #4E3B2D 100%)',
+        cropPos: '50% 45%',
+        recipe: 'Эспрессо: 19 г → 38 г напитка за 27–30 сек при 92 °C. Идеально с молоком.'
+      },
+      {
+        id: 'kenya', code: 'LOT 04 · ФИЛЬТР', name: 'Кения Ньери', method: 'filter', score: '88.0 SCA',
+        process: 'Мытая AA · 1 950 м',
+        notes: 'Чёрная смородина, розовый грейпфрут, тростниковый сахар',
+        acid: 5, body: 3, sweet: 4, p250: 1390, p1000: 4800,
+        grad: 'linear-gradient(135deg, #273642 0%, #486475 100%)',
+        cropPos: '85% 35%',
+        recipe: 'Кемекс / V60: 16 г на 260 мл воды 94 °C, средний помол, время пролива 2:55.'
+      }
+    ];
+
+    const state = {
+      filter: 'all',
+      weights: { ethiopia: '250', colombia: '250', brazil: '250', kenya: '250' },
+      openRecipes: {},
+      sub: { profile: 'Ягодный и яркий', brew: 'Эспрессо', weight: '250 г', basePrice: 1190, freq: 'Раз в 2 недели' },
+      cart: []
+    };
+
+    const fmt = (n) => n.toLocaleString('ru-RU') + ' ₽';
+
+    function makeRadarSVG(a, b, s) {
+      // Triangle taste radar (Acid top, Body right, Sweet left)
+      const cx = 39, cy = 42, r = 30;
+      const pt = (ang, val) => {
+        const rad = (ang - 90) * Math.PI / 180;
+        const rr = r * (val / 5);
+        return `${(cx + Math.cos(rad) * rr).toFixed(1)},${(cy + Math.sin(rad) * rr).toFixed(1)}`;
+      };
+      const outer = [pt(0, 5), pt(120, 5), pt(240, 5)].join(' ');
+      const mid = [pt(0, 2.8), pt(120, 2.8), pt(240, 2.8)].join(' ');
+      const valPoly = [pt(0, a), pt(120, b), pt(240, s)].join(' ');
+      return `
+        <svg viewBox="0 0 78 78" width="76" height="76" aria-hidden="true">
+          <polygon points="${outer}" fill="none" stroke="#DFD3C3" stroke-width="1"/>
+          <polygon points="${mid}" fill="none" stroke="#EAE1D5" stroke-width="1"/>
+          <polygon points="${valPoly}" fill="rgba(179,74,36,0.22)" stroke="#B34A24" stroke-width="1.8"/>
+          <text x="39" y="9" font-size="7" fill="#665A51" text-anchor="middle" font-weight="700">КИСЛ</text>
+          <text x="72" y="69" font-size="7" fill="#665A51" text-anchor="end" font-weight="700">ПЛОТН</text>
+          <text x="6" y="69" font-size="7" fill="#665A51" text-anchor="start" font-weight="700">СЛАД</text>
+        </svg>
+      `;
+    }
+
+    function segs(n) {
+      return Array.from({ length: 5 }, (_, i) => `<div class="seg ${i < n ? 'on' : ''}"></div>`).join('');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), 2300);
+    }
+
+    function renderCatalog() {
+      const grid = document.getElementById('catalogGrid');
+      const items = state.filter === 'all' ? LOTS : LOTS.filter(l => l.method === state.filter);
+      grid.innerHTML = items.map(lot => {
+        const w = state.weights[lot.id];
+        const price = w === '250' ? lot.p250 : lot.p1000;
+        const rOpen = Boolean(state.openRecipes[lot.id]);
+        return `
+          <article class="lot-card">
+            <div class="lot-banner" style="background:${lot.grad};">
+              <img class="lot-banner-bg" src="../../../briefs/assets/coffee_bags.png" alt="${lot.name}" style="object-position:${lot.cropPos};" />
+              <div class="lot-banner-top">
+                <span class="lot-code">${lot.code}</span>
+                <span class="lot-sca">${lot.score}</span>
+              </div>
+              <div class="lot-banner-bot">
+                <div class="lot-origin">${lot.name}</div>
+              </div>
+            </div>
+            <div class="lot-body">
+              <div class="lot-meta">${lot.process}</div>
+              <div class="lot-notes">${lot.notes}</div>
+              <div class="taste-box">
+                <div class="bars">
+                  <div class="bar-row"><span>Кислотность</span><div class="bar-seg">${segs(lot.acid)}</div></div>
+                  <div class="bar-row"><span>Плотность</span><div class="bar-seg">${segs(lot.body)}</div></div>
+                  <div class="bar-row"><span>Сладость</span><div class="bar-seg">${segs(lot.sweet)}</div></div>
+                </div>
+                ${makeRadarSVG(lot.acid, lot.body, lot.sweet)}
+              </div>
+
+              <button class="recipe-toggle" data-recipe="${lot.id}">
+                <span>Рецепт от бариста</span>
+                <span>${rOpen ? '−' : '+'}</span>
+              </button>
+              <div class="recipe-panel ${rOpen ? 'open' : ''}">${lot.recipe}</div>
+
+              <div class="weight-row">
+                <button class="w-btn ${w === '250' ? 'active' : ''}" data-lot="${lot.id}" data-w="250">250 г</button>
+                <button class="w-btn ${w === '1000' ? 'active' : ''}" data-lot="${lot.id}" data-w="1000">1 кг</button>
+              </div>
+              <div class="lot-foot">
+                <span class="price">${fmt(price)}</span>
+                <button class="add-btn" data-add="${lot.id}">В корзину</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('catalogFilters').addEventListener('click', (e) => {
+      const btn = e.target.closest('.f-btn');
+      if (!btn) return;
+      document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.filter = btn.dataset.filter;
+      renderCatalog();
+    });
+
+    document.getElementById('catalogGrid').addEventListener('click', (e) => {
+      const rBtn = e.target.closest('.recipe-toggle');
+      if (rBtn) {
+        const id = rBtn.dataset.recipe;
+        state.openRecipes[id] = !state.openRecipes[id];
+        renderCatalog();
+        return;
+      }
+      const wBtn = e.target.closest('.w-btn');
+      if (wBtn) {
+        state.weights[wBtn.dataset.lot] = wBtn.dataset.w;
+        renderCatalog();
+        return;
+      }
+      const addBtn = e.target.closest('.add-btn');
+      if (addBtn) {
+        const lot = LOTS.find(l => l.id === addBtn.dataset.add);
+        const w = state.weights[lot.id];
+        const key = `${lot.id}-${w}`;
+        const ex = state.cart.find(c => c.key === key);
+        if (ex) ex.qty += 1;
+        else state.cart.push({
+          key, title: `${lot.name} (${w === '250' ? '250 г' : '1 кг'})`,
+          price: w === '250' ? lot.p250 : lot.p1000, qty: 1
+        });
+        renderCart();
+        showToast(`В корзине: ${lot.name}`);
+      }
+    });
+
+    function updateSubUI() {
+      const finalPrice = Math.round(state.sub.basePrice * 0.82);
+      const save = state.sub.basePrice - finalPrice;
+      document.getElementById('sumProfile').textContent = state.sub.profile;
+      document.getElementById('sumBrew').textContent = state.sub.brew;
+      document.getElementById('sumWeight').textContent = state.sub.weight;
+      document.getElementById('sumFreq').textContent = state.sub.freq;
+      document.getElementById('subFinalPrice').textContent = fmt(finalPrice);
+      document.getElementById('subOldPrice').textContent = fmt(state.sub.basePrice);
+      document.getElementById('subSaveText').textContent = `Экономия ${fmt(save)} с каждой доставкой (−18%)`;
+    }
+
+    document.querySelectorAll('.opt-row').forEach(row => {
+      row.addEventListener('click', (e) => {
+        const btn = e.target.closest('.opt-btn');
+        if (!btn) return;
+        row.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const g = row.dataset.group;
+        state.sub[g] = btn.dataset.val;
+        if (g === 'weight') state.sub.basePrice = Number(btn.dataset.price);
+        updateSubUI();
+      });
+    });
+
+    document.getElementById('addSubBtn').addEventListener('click', () => {
+      const finalPrice = Math.round(state.sub.basePrice * 0.82);
+      const title = `Подписка: ${state.sub.profile} (${state.sub.brew}, ${state.sub.weight}, ${state.sub.freq})`;
+      const key = `sub-${title}`;
+      const ex = state.cart.find(c => c.key === key);
+      if (ex) ex.qty += 1;
+      else state.cart.push({ key, title, price: finalPrice, qty: 1 });
+      renderCart();
+      openDrawer();
+    });
+
+    function renderCart() {
+      const count = state.cart.reduce((s, i) => s + i.qty, 0);
+      const sum = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
+      document.getElementById('cartCount').textContent = count;
+      const box = document.getElementById('cartItems');
+      if (!state.cart.length) {
+        box.innerHTML = '<div style="color:#665A51; text-align:center; padding:56px 0;">Корзина пока пуста — выберите лот или настройте подписку.</div>';
+      } else {
+        box.innerHTML = state.cart.map((item, idx) => `
+          <div class="cart-item">
+            <div>
+              <div style="font-weight:700; font-size:14px;">${item.title}</div>
+              <div style="font-size:13px; color:#665A51; margin-top:4px;">${fmt(item.price)}</div>
+            </div>
+            <div class="qty-ctrl">
+              <button class="qty-btn" data-act="dec" data-idx="${idx}">−</button>
+              <span style="min-width:18px; text-align:center; font-weight:700;">${item.qty}</span>
+              <button class="qty-btn" data-act="inc" data-idx="${idx}">+</button>
+            </div>
+          </div>
+        `).join('');
+      }
+      const ship = sum > 0 && sum < 3000 ? 350 : 0;
+      const pct = Math.min(100, Math.round(sum / 3000 * 100));
+      document.getElementById('shipFill').style.width = pct + '%';
+      document.getElementById('freeShipText').textContent =
+        sum >= 3000 ? 'Бесплатная доставка по Москве активирована'
+        : sum === 0 ? 'Бесплатная доставка по Москве от 3 000 ₽'
+        : `До бесплатной доставки не хватает ${fmt(3000 - sum)} (сейчас +350 ₽)`;
+      document.getElementById('cartTotal').textContent = fmt(sum + ship);
+    }
+
+    document.getElementById('cartItems').addEventListener('click', (e) => {
+      const btn = e.target.closest('.qty-btn');
+      if (!btn) return;
+      const idx = Number(btn.dataset.idx);
+      if (btn.dataset.act === 'inc') state.cart[idx].qty += 1;
+      else {
+        state.cart[idx].qty -= 1;
+        if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
+      }
+      renderCart();
+    });
+
+    function openDrawer() {
+      document.getElementById('drawerBackdrop').classList.add('open');
+      document.getElementById('cartDrawer').classList.add('open');
+    }
+    function closeDrawer() {
+      document.getElementById('drawerBackdrop').classList.remove('open');
+      document.getElementById('cartDrawer').classList.remove('open');
+    }
+    document.getElementById('openCartBtn').addEventListener('click', openDrawer);
+    document.getElementById('closeCartBtn').addEventListener('click', closeDrawer);
+    document.getElementById('drawerBackdrop').addEventListener('click', closeDrawer);
+
+    document.getElementById('checkoutForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!state.cart.length) { showToast('Добавьте хотя бы одну пачку в корзину'); return; }
+      const name = document.getElementById('custName').value.trim();
+      const box = document.getElementById('orderSuccess');
+      box.style.display = 'block';
+      box.textContent = `${name}, заказ зафиксирован в среду в партию №49! Подтверждение уже летит в Telegram.`;
+      state.cart = [];
+      renderCart();
+      e.target.reset();
+    });
+
+    function updateRoastTimer() {
+      const now = new Date();
+      const target = new Date(now);
+      const day = now.getDay(); // 3 = Wednesday
+      let diffDays = (3 - day + 7) % 7;
+      if (diffDays === 0 && now.getHours() >= 10) diffDays = 7;
+      target.setDate(now.getDate() + diffDays);
+      target.setHours(10, 0, 0, 0);
+      const sec = Math.max(0, Math.floor((target - now) / 1000));
+      const d = Math.floor(sec / 86400);
+      const h = Math.floor((sec % 86400) / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      const pad = (v) => String(v).padStart(2, '0');
+      document.getElementById('roastCountdown').textContent =
+        `До закрытия батча: ${d} д ${pad(h)} ч ${pad(m)} мин ${pad(s)} с · Бесплатная доставка по Москве от 3 000 ₽`;
+    }
+    updateRoastTimer();
+    setInterval(updateRoastTimer, 1000);
+
+    renderCatalog();
+    updateSubUI();
+    renderCart();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ricochet Core</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --ink: #edf5f5;
+    --muted: #99adba;
+    --dim: #708794;
+    --mint: #78f6ca;
+    --red: #ff746e;
+    --line: #273943;
+    --mono: "Cascadia Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; overflow: hidden; background: #080e14; color: var(--ink); font: 16px "Segoe UI", system-ui, sans-serif; }
+  button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+  button:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+  #stage {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%) scale(var(--scale, .5));
+    width: 1920px; height: 1080px; overflow: hidden;
+    background:
+      radial-gradient(ellipse at 48% -15%, #1c3440 0%, transparent 57%),
+      radial-gradient(ellipse at 100% 96%, #152230 0%, transparent 47%),
+      repeating-linear-gradient(90deg, transparent 0 119px, #85b4c00a 119px 120px),
+      #0a1119;
+  }
+  .masthead, .footer { position: absolute; left: 62px; right: 62px; display: flex; align-items: center; justify-content: space-between; }
+  .masthead { top: 43px; height: 81px; border-bottom: 1px solid var(--line); padding-bottom: 24px; }
+  .brand { display: flex; align-items: center; gap: 18px; }
+  .brand-icon { width: 48px; height: 48px; display: grid; place-items: center; background: #163831; border: 1px solid #3c876f; }
+  .brand-icon i { width: 22px; height: 22px; border: 2px solid var(--mint); transform: rotate(45deg); display: grid; place-items: center; box-shadow: 0 0 13px #66ecb657; }
+  .brand-icon i::after { content: ""; width: 7px; height: 7px; background: var(--mint); }
+  .brand-name { font-size: 30px; letter-spacing: -.025em; font-weight: 850; line-height: 1; }
+  .brand-name span { color: var(--mint); }
+  .top-actions, .status { display: flex; align-items: center; gap: 15px; }
+  .status { color: var(--mint); gap: 10px; padding: 11px 15px; border: 1px solid #31574e; background: #15362d80; user-select: none; }
+  .status i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 10px currentColor; }
+  .status[data-state="over"] { color: #ff9a94; border-color: #784343; background: #3a2126; }
+  .label { font: 700 13px var(--mono); letter-spacing: .13em; text-transform: uppercase; }
+  .tool { background: #12202b; border: 1px solid #324a58; padding: 11px 15px; }
+  .tool:hover:not(:disabled) { background: #203b42; border-color: var(--mint); }
+  .tool:disabled { opacity: .46; cursor: default; }
+  .tool[aria-pressed="true"] { color: var(--mint); border-color: #4a917b; background: #163a34; }
+  .side { position: absolute; top: 160px; width: 348px; height: 820px; }
+  .left { left: 62px; }
+  .right { right: 62px; }
+  .section-label { display: flex; align-items: center; gap: 13px; color: #a7bdc8; margin: 0 0 16px; }
+  .section-label::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  .panel { background: linear-gradient(145deg, #152530, #0d1822 70%); border: 1px solid var(--line); }
+  .score-card { padding: 23px 24px 20px; position: relative; overflow: hidden; }
+  .score-card::before { content: ""; position: absolute; width: 4px; top: 0; bottom: 0; left: 0; background: var(--mint); }
+  .score-card dt, .metric dt { color: var(--muted); }
+  dl, dd { margin: 0; }
+  #score { margin: 10px 0 18px; color: var(--ink); font: 700 53px/.97 var(--mono); letter-spacing: -.05em; }
+  .record { border-top: 1px solid var(--line); padding-top: 14px; display: flex; justify-content: space-between; align-items: center; }
+  #best { color: var(--mint); letter-spacing: 0; }
+  .metric-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 10px 0; }
+  .metric { padding: 19px 16px; min-height: 105px; }
+  .metric dd { margin-top: 7px; font: 700 36px/.95 var(--mono); letter-spacing: -.08em; }
+  .combo-card { position: relative; padding: 19px 16px; min-height: 105px; overflow: hidden; }
+  #combo { display: block; color: #ffb872; }
+  .combo-meter { display: flex; gap: 4px; height: 11px; position: absolute; right: 16px; bottom: 25px; }
+  .combo-meter i { width: 9px; background: #323435; transform: skewX(-16deg); }
+  .combo-meter i.on { background: #ffab66; box-shadow: 0 0 8px #f3934870; }
+  .controls { position: absolute; bottom: 0; width: 100%; }
+  .control-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .control-grid .tool { min-height: 52px; letter-spacing: .07em; text-align: left; }
+  .control-grid .tool span { font-size: 16px; margin-right: 5px; }
+  #recall { grid-column: span 2; }
+  .hint { margin: 16px 0 0; color: var(--muted); font-size: 15px; line-height: 1.65; }
+  kbd { font: 700 12px var(--mono); padding: 2px 6px; background: #16242e; color: #c1d5dc; border: 1px solid #384e57; border-radius: 3px; white-space: nowrap; }
+  .legend { padding: 2px 16px; list-style: none; margin: 0; }
+  .legend li { display: flex; align-items: center; gap: 14px; min-height: 76px; }
+  .legend li + li { border-top: 1px solid var(--line); }
+  .legend b { display: block; font-size: 16px; letter-spacing: .005em; }
+  .legend small { display: block; color: var(--muted); font-size: 14px; margin-top: 3px; }
+  .tile { display: grid; flex: 0 0 39px; height: 39px; place-items: center; border: 1px solid currentColor; font: 700 19px var(--mono); background: color-mix(in srgb, currentColor 12%, transparent); }
+  .tile.core { color: #ff9878; transform: rotate(45deg) scale(.8); }
+  .tile.core span { transform: rotate(-45deg); }
+  .tile.bumper { color: #b3a5ff; clip-path: polygon(50% 1%, 100% 100%, 0 100%); background: #423b65; padding-top: 10px; }
+  .tile.ammo { color: var(--mint); border-radius: 50%; }
+  .tile.laser { color: #83dfff; border-radius: 50%; }
+  .danger { position: absolute; bottom: 0; padding: 19px 18px 20px; width: 100%; border-color: #67434a; background: linear-gradient(125deg, #321f28, #171820); }
+  .danger .label { color: #ff9c96; }
+  .danger p { margin: 8px 0 0; color: #d3b8bd; font-size: 15px; line-height: 1.5; }
+  #field {
+    position: absolute; left: 460px; top: 160px; width: 1000px; height: 820px; overflow: hidden;
+    background: #0a151f; box-shadow: 0 12px 70px #0008, 0 0 0 1px #3b5965;
+    isolation: isolate;
+  }
+  #field::after { pointer-events: none; content: ""; position: absolute; inset: 0; z-index: 3; background:
+    linear-gradient(var(--mint),var(--mint)) left top/20px 2px,
+    linear-gradient(var(--mint),var(--mint)) left top/2px 20px,
+    linear-gradient(var(--mint),var(--mint)) right top/20px 2px,
+    linear-gradient(var(--mint),var(--mint)) right top/2px 20px,
+    linear-gradient(var(--mint),var(--mint)) left bottom/20px 2px,
+    linear-gradient(var(--mint),var(--mint)) left bottom/2px 20px,
+    linear-gradient(var(--mint),var(--mint)) right bottom/20px 2px,
+    linear-gradient(var(--mint),var(--mint)) right bottom/2px 20px;
+    background-repeat: no-repeat;
+  }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; contain: paint; }
+  #canvas { position: relative; }
+  #field-pulse {
+    position: absolute; inset: 27px 21px 0; pointer-events: none; opacity: 0; will-change: opacity;
+    background: radial-gradient(circle at 50% 50%, #62b8c100 120px, #69dfff 592px);
+  }
+  canvas:focus-visible { outline: 1px solid #78f6ca; outline-offset: -2px; }
+  canvas[data-aim="true"] { cursor: crosshair; }
+  .overlay { position: absolute; inset: 0; z-index: 2; display: grid; place-items: end center; padding-bottom: 92px; background: linear-gradient(180deg, #0a151f04 10%, #07101820 42%, #070e17c7 85%); }
+  .overlay[data-mode="pause"], .overlay[data-mode="over"] { place-items: center; padding: 0; background: #070e17b5; }
+  .modal { width: 650px; padding: 30px 36px 34px; border: 1px solid #4d837e; background: linear-gradient(125deg, #142831f5, #0d1824fb 76%); box-shadow: 0 20px 65px #02060bc0; position: relative; }
+  .modal::before { content: ""; position: absolute; left: -1px; top: -1px; background: var(--mint); width: 88px; height: 3px; box-shadow: 0 0 22px #78f6ca99; }
+  .modal .label { color: var(--mint); margin: 0 0 12px; }
+  .modal h1 { margin: 0; font-size: 83px; font-weight: 850; letter-spacing: -.047em; line-height: .91; }
+  .modal h1 em { font-style: normal; color: var(--mint); }
+  .modal[data-mode="pause"] h1, .modal[data-mode="over"] h1 { font-size: 68px; }
+  .modal p { color: #bdd0d6; margin: 18px 0 24px; font-size: 19px; line-height: 1.45; }
+  .modal-actions { display: flex; align-items: center; gap: 18px; }
+  .primary { display: flex; align-items: center; justify-content: space-between; gap: 28px; color: #09241e; padding: 13px 15px 13px 18px; min-width: 193px; background: var(--mint); border: 1px solid var(--mint); font-weight: 800; }
+  .primary:hover { background: #b8ffdf; border-color: #b8ffdf; }
+  .primary span:last-child { font-size: 20px; line-height: 1; }
+  .modal-actions small { color: #adc2cc; }
+  .footer { height: 46px; bottom: 30px; border-top: 1px solid var(--line); color: var(--dim); }
+  .footer div { display: flex; align-items: center; gap: 9px; }
+  .footer i { display: inline-block; width: 6px; height: 6px; background: var(--mint); transform: rotate(45deg); }
+</style>
+</head>
+<body>
+<main id="stage" aria-label="Ricochet Core arcade">
+  <header class="masthead">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true"><i></i></div>
+      <div class="brand-name">RICOCHET <span>CORE</span></div>
+    </div>
+    <div class="top-actions">
+      <div class="status label" id="status" role="status"><i aria-hidden="true"></i><span id="status-text">Standby</span></div>
+      <button class="tool label" id="mute" type="button" aria-pressed="false" aria-label="Mute audio">Sound On</button>
+    </div>
+  </header>
+
+  <aside class="side left" aria-label="Run stats and controls">
+    <h2 class="section-label label">Run stats</h2>
+    <dl class="panel score-card">
+      <dt class="label">Score</dt><dd id="score">000000</dd>
+      <div class="record"><dt class="label">Best score</dt><dd class="label" id="best">000000</dd></div>
+    </dl>
+    <dl class="metric-grid">
+      <div class="panel metric"><dt class="label">Wave</dt><dd id="wave">01</dd></div>
+      <div class="panel metric"><dt class="label" id="ammo-label">Balls</dt><dd id="ammo">08</dd></div>
+    </dl>
+    <dl class="panel metric combo-card">
+      <dt class="label">Volley combo</dt><dd id="combo">×0</dd>
+      <div class="combo-meter" id="combo-meter" aria-hidden="true"></div>
+    </dl>
+    <section class="controls" aria-label="Controls">
+      <h2 class="section-label label">Controls</h2>
+      <div class="control-grid">
+        <button class="tool label" id="speed" type="button" aria-pressed="false" disabled><span aria-hidden="true">»</span> Speed 1×</button>
+        <button class="tool label" id="pause" type="button" aria-pressed="false" disabled><span aria-hidden="true">Ⅱ</span> Pause</button>
+        <button class="tool label" id="recall" type="button" disabled><span aria-hidden="true">↩</span> Recall balls</button>
+      </div>
+      <p class="hint">Aim with the pointer or <kbd>←</kbd> <kbd>→</kbd><br>Click or press <kbd>Space</kbd> to launch</p>
+    </section>
+  </aside>
+
+  <section id="field" aria-label="Playfield">
+    <div id="field-pulse" aria-hidden="true"></div>
+    <canvas id="canvas" tabindex="0" aria-label="Ricochet playfield"></canvas>
+    <div class="overlay" id="overlay" data-mode="start">
+      <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" data-mode="start">
+        <div class="label" id="modal-kicker">Brick breaker</div>
+        <h1 id="modal-title">RICOCHET<br><em>CORE</em></h1>
+        <p id="modal-copy">Bank your shots, detonate cores and clear the descending blocks before they breach the red line.</p>
+        <div class="modal-actions"><button class="primary" id="play" type="button"><span id="play-label">Start run</span><span aria-hidden="true">↗</span></button><small id="play-key"><kbd>Enter</kbd></small></div>
+      </div>
+    </div>
+  </section>
+
+  <aside class="side right" aria-label="Field guide">
+    <h2 class="section-label label">Field guide</h2>
+    <ul class="panel legend">
+      <li><div class="tile" style="color:#75d8ee" aria-hidden="true">7</div><div><b>Durability block</b><small>One point of damage per hit</small></div></li>
+      <li><div class="tile core" aria-hidden="true"><span>✦</span></div><div><b>Explosive core</b><small>Destroys nearby blocks on break</small></div></li>
+      <li><div class="tile bumper" aria-hidden="true">↟</div><div><b>Armored bumper</b><small>Speeds up reflected balls</small></div></li>
+      <li><div class="tile ammo" aria-hidden="true">+</div><div><b>Extra ball</b><small>+1 ball in your next volley</small></div></li>
+      <li><div class="tile laser" aria-hidden="true">═</div><div><b>Laser pickup</b><small>Damages an entire row or column</small></div></li>
+    </ul>
+    <section class="panel danger">
+      <h2 class="label" style="margin:0">Breach line</h2>
+      <p>After each volley, blocks descend one row. The run ends when a block reaches the line.</p>
+    </section>
+  </aside>
+
+  <footer class="footer label"><div><i aria-hidden="true"></i> Ricochet Core</div><div>Speed <kbd>F</kbd> · Pause <kbd>P</kbd> · Recall <kbd>R</kbd> · Sound <kbd>M</kbd></div></footer>
+</main>
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+const canvas = $("canvas");
+const ctx = canvas.getContext("2d", { desynchronized: true });
+const fieldPulse = $("field-pulse");
+const W = 1000;
+const H = 820;
+const LEFT = 21;
+const RIGHT = W - LEFT;
+const TOP = 27;
+const FLOOR = 773;
+const GUN_Y = FLOOR - 9;
+const DANGER = 702;
+const ROW = 86;
+const RADIUS = 7;
+const BASE_SPEED = 885;
+const MAX_SPEED = 1380;
+const STEP = 1 / 240;
+const MAX_FLIGHT = 15;
+const PENTATONIC = [0, 2, 4, 7, 9];
+const PALETTE = ["#80f4cb", "#70ddec", "#79afff", "#a9a0ff", "#ffba76", "#ff847c"];
+const STORAGE = "ricochet-core-v1";
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+const lerp = (a, b, amount) => a + (b - a) * amount;
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const rng = Math.random;
+const digits = (value, count = 2) => String(value).padStart(count, "0");
+const valueOf = (key, fallback) => {
+  try { return localStorage.getItem(STORAGE + key) ?? fallback; } catch { return fallback; }
+};
+function storeValue(key, value) {
+  try { localStorage.setItem(STORAGE + key, String(value)); } catch {}
+}
+
+let phase = "start";
+let paused = false;
+let doubled = false;
+let muted = valueOf(".muted", "false") === "true";
+let best = Math.max(0, Number(valueOf(".best", 0)) || 0);
+let score, wave, ammo, bonus, combo, hitNotes, volleyPeak, hudDirty, bestDirty;
+let blocks, pickups, balls, particles, popups, rings, beams, explosions;
+let gun, landing, angle, pending, shotClock, shotAge, dropTime, heldTime;
+let shake, stop, pulse, lastTime, accumulator;
+let trajectory;
+let audio, audioBus, nextNoteTime = 0;
+const meter = Array.from({ length: 10 }, () => {
+  const bar = document.createElement("i");
+  $("combo-meter").append(bar);
+  return bar;
+});
+
+function fit() {
+  const scale = Math.min(innerWidth / 1920, innerHeight / 1080);
+  $("stage").style.setProperty("--scale", scale);
+  const pixels = Math.min(1.75, Math.max(1, scale * devicePixelRatio));
+  canvas.width = Math.round(W * pixels);
+  canvas.height = Math.round(H * pixels);
+  ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+}
+addEventListener("resize", fit);
+fit();
+
+function audioReady() {
+  if (muted) return;
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContext) return;
+  try {
+    if (!audio) {
+      audio = new AudioContext();
+      audioBus = audio.createGain();
+      audioBus.gain.value = .55;
+      const limiter = audio.createDynamicsCompressor();
+      limiter.threshold.value = -16;
+      limiter.ratio.value = 6;
+      audioBus.connect(limiter);
+      limiter.connect(audio.destination);
+    }
+    if (audio.state === "suspended") audio.resume().catch(() => {});
+  } catch {}
+}
+function tone(type, from, to, duration, volume, delay = 0) {
+  if (muted || audio?.state !== "running") return;
+  const time = audio.currentTime + delay;
+  const osc = audio.createOscillator();
+  const gain = audio.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(from, time);
+  osc.frequency.exponentialRampToValueAtTime(to, time + duration);
+  gain.gain.setValueAtTime(.0001, time);
+  gain.gain.exponentialRampToValueAtTime(volume, time + Math.min(.012, duration / 3));
+  gain.gain.exponentialRampToValueAtTime(.0001, time + duration);
+  osc.connect(gain);
+  gain.connect(audioBus);
+  osc.start(time);
+  osc.stop(time + duration);
+}
+function ricochet(accent = false) {
+  if (muted || audio?.state !== "running" || audio.currentTime < nextNoteTime) return;
+  nextNoteTime = audio.currentTime + .044;
+  const step = Math.min(19, Math.floor(hitNotes / 2) + Math.floor(combo / 4));
+  const hz = 220 * 2 ** ((PENTATONIC[step % 5] + 12 * Math.floor(step / 5)) / 12);
+  tone("sine", hz, hz * .99, .17, accent ? .19 : .085);
+  if (accent) tone("triangle", hz * 2, hz * 1.99, .12, .042);
+}
+function boom() {
+  tone("sine", 102, 31, .37, .68);
+  tone("triangle", 60, 28, .26, .21, .013);
+}
+function toggleMute() {
+  muted = !muted;
+  storeValue(".muted", muted);
+  if (!muted) audioReady();
+  if (audioBus) audioBus.gain.setTargetAtTime(muted ? 0 : .55, audio.currentTime, .015);
+  updateHud();
+}
+
+function updateHud() {
+  hudDirty = false;
+  $("score").textContent = digits(score, 6);
+  $("best").textContent = digits(best, 6);
+  $("wave").textContent = digits(wave);
+  $("ammo").textContent = digits(ammo + bonus);
+  $("ammo-label").textContent = bonus ? "Next volley" : "Balls";
+  $("combo").textContent = "×" + combo;
+  meter.forEach((bar, i) => bar.classList.toggle("on", i < combo));
+  $("mute").textContent = muted ? "Sound Off" : "Sound On";
+  $("mute").setAttribute("aria-label", muted ? "Unmute audio" : "Mute audio");
+  $("mute").setAttribute("aria-pressed", String(muted));
+  $("speed").lastChild.nodeValue = doubled ? " Speed 2×" : " Speed 1×";
+  $("speed").setAttribute("aria-pressed", String(doubled));
+  $("pause").lastChild.nodeValue = paused ? " Resume" : " Pause";
+  $("pause").setAttribute("aria-pressed", String(paused));
+  const playing = phase !== "start" && phase !== "over";
+  $("speed").disabled = $("pause").disabled = !playing;
+  $("recall").disabled = phase !== "volley" || paused;
+  const status = paused ? "Paused" : { start: "Standby", aim: "Ready to fire", volley: "Volley active", drop: "Incoming wave", over: "Breach detected" }[phase];
+  if ($("status-text").textContent !== status) $("status-text").textContent = status;
+  $("status").dataset.state = phase;
+  canvas.dataset.aim = String(phase === "aim" && !paused);
+}
+function modal(mode) {
+  $("overlay").hidden = !mode;
+  if (!mode) return;
+  $("modal").dataset.mode = $("overlay").dataset.mode = mode;
+  const content = {
+    start: ["Brick breaker", "RICOCHET<br><em>CORE</em>", "Bank your shots, detonate cores and clear the descending blocks before they breach the red line.", "Start run"],
+    pause: ["Wave " + digits(wave), "PAUSED", "Your volley will pick up where it stopped.", "Resume run"],
+    over: ["Breach detected", "GAME <em>OVER</em>", "Score " + score.toLocaleString("en-US") + " · Wave " + wave + " · Best " + best.toLocaleString("en-US"), "Restart run"]
+  }[mode];
+  $("modal-kicker").textContent = content[0];
+  $("modal-title").innerHTML = content[1];
+  $("modal-copy").textContent = content[2];
+  $("play-label").textContent = content[3];
+}
+function setPhase(next) {
+  phase = next;
+  if (next === "aim") trajectory = null;
+  updateHud();
+}
+function reset(intro = false) {
+  score = combo = hitNotes = volleyPeak = bonus = 0;
+  wave = 1;
+  ammo = 8;
+  gun = W / 2;
+  angle = -.76;
+  landing = null;
+  trajectory = null;
+  blocks = []; pickups = []; balls = []; particles = []; popups = []; rings = []; beams = []; explosions = [];
+  paused = doubled = false;
+  pending = shotClock = shotAge = dropTime = heldTime = shake = stop = pulse = accumulator = 0;
+  addRow(0, [8, 0, "C", "C", 0, 9, "T", 10, "A"]);
+  addRow(1, [0, 7, 0, "H", 12, 0, "X", 0, 7]);
+  addRow(2, ["V", 0, 6, 0, "A", 8, 0, "C", 0]);
+  setPhase(intro ? "start" : "aim");
+  modal(intro ? "start" : null);
+}
+function start() {
+  audioReady();
+  reset();
+  canvas.focus({ preventScroll: true });
+  tone("sine", 440, 440, .13, .12);
+  tone("sine", 659, 659, .24, .12, .08);
+}
+function togglePause() {
+  if (phase === "start" || phase === "over") return;
+  paused = !paused;
+  accumulator = 0;
+  updateHud();
+  modal(paused ? "pause" : null);
+  if (paused) $("play").focus();
+  else canvas.focus({ preventScroll: true });
+}
+function toggleSpeed() {
+  if (phase === "start" || phase === "over") return;
+  doubled = !doubled;
+  updateHud();
+}
+
+function polygon(points) {
+  return points.map(([x, y], i) => {
+    const next = points[(i + 1) % points.length];
+    const dx = next[0] - x;
+    const dy = next[1] - y;
+    const length = Math.hypot(dx, dy);
+    return { x, y, dx, dy, len2: length * length, nx: dy / length, ny: -dx / length };
+  });
+}
+const square = polygon([[-35, -35], [35, -35], [35, 35], [-35, 35]]);
+const hex = polygon([[0, -39], [35, -20], [35, 20], [0, 39], [-35, 20], [-35, -20]]);
+const core = polygon([[-28, -36], [28, -36], [37, -27], [37, 27], [28, 36], [-28, 36], [-37, 27], [-37, -27]]);
+const triangles = [
+  polygon([[-35, -35], [35, 35], [-35, 35]]),
+  polygon([[35, -35], [35, 35], [-35, 35]])
+];
+
+function addRow(row, contents) {
+  contents.forEach((item, col) => {
+    if (!item) return;
+    const x = 76 + 106 * col;
+    const y = 74 + ROW * row;
+    if ("AHV".includes(item)) {
+      pickups.push({ x, y, type: item, seed: rng() * 6.28, alive: true });
+      return;
+    }
+    const type = typeof item === "number" ? (col + row) % 3 === 0 ? "hex" : "solid" : item;
+    const hp = typeof item === "number" ? item : type === "C" ? 4 + Math.floor(wave * 1.25) : 11 + wave * 2;
+    const shape = { solid: square, hex, C: core, T: triangles[0], X: triangles[1] }[type];
+    const bottom = Math.max(...shape.map(vertex => vertex.y));
+    blocks.push({ x, y, type, hp, maxHp: hp, shape, bottom, flash: 0, alive: true });
+  });
+}
+function nextRow() {
+  const cells = Array(9).fill(0);
+  const order = Array.from({ length: 9 }, (_, i) => i);
+  for (let i = 8; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  const base = 5 + wave * 2 + Math.floor(wave / 3) * 2;
+  cells[order[0]] = "A";
+  if (wave % 2 === 0) cells[order[1]] = wave % 4 === 0 ? "V" : "H";
+  cells[order[2]] = "C";
+  if (wave >= 3 && wave % 3 !== 2) cells[order[3]] = wave % 2 === 0 ? "T" : "X";
+  const fill = wave < 5 ? 7 : 8;
+  for (let i = 2; i < fill; i++) {
+    if (!cells[order[i]]) cells[order[i]] = base + Math.floor(rng() * (5 + wave));
+  }
+  addRow(0, cells);
+}
+
+// Exact circle/convex-polygon overlap. For centers inside a block, use the closest
+// outward plane to depenetrate. Outside centers use the closest point on an edge.
+function overlap(x, y, block) {
+  x -= block.x;
+  y -= block.y;
+  if (Math.abs(x) > 40 + RADIUS || Math.abs(y) > 40 + RADIUS) return null;
+  let plane = -Infinity;
+  let outsideEdge;
+  let nearest = Infinity;
+  let nearestX = 0, nearestY = 0;
+  for (const edge of block.shape) {
+    const px = x - edge.x;
+    const py = y - edge.y;
+    const distance = px * edge.nx + py * edge.ny;
+    if (distance > RADIUS) return null;
+    if (distance > plane) { plane = distance; outsideEdge = edge; }
+    const offset = clamp((px * edge.dx + py * edge.dy) / edge.len2, 0, 1);
+    const sx = px - edge.dx * offset;
+    const sy = py - edge.dy * offset;
+    const length = sx * sx + sy * sy;
+    if (length < nearest) {
+      nearest = length;
+      nearestX = sx;
+      nearestY = sy;
+    }
+  }
+  if (plane <= 0) return { nx: outsideEdge.nx, ny: outsideEdge.ny, depth: RADIUS - plane };
+  if (nearest >= RADIUS * RADIUS) return null;
+  const distance = Math.sqrt(nearest);
+  return { nx: nearestX / distance, ny: nearestY / distance, depth: RADIUS - distance };
+}
+function spawnPoint() {
+  return { x: clamp(gun + Math.cos(angle) * 25, LEFT + RADIUS, RIGHT - RADIUS), y: GUN_Y + Math.sin(angle) * 25 };
+}
+function aimPath() {
+  const origin = spawnPoint();
+  let { x, y } = origin;
+  let vx = Math.cos(angle), vy = Math.sin(angle), bounced = false;
+  let elbow = null;
+  for (let i = 0; i < 465; i++) {
+    const wallX = vx < 0 ? LEFT + RADIUS : RIGHT - RADIUS;
+    const wallY = vy < 0 ? TOP + RADIUS : FLOOR;
+    const toX = Math.abs(vx) < .00001 ? Infinity : (wallX - x) / vx;
+    const toY = Math.abs(vy) < .00001 ? Infinity : (wallY - y) / vy;
+    const travel = Math.max(0, Math.min(4, toX, toY));
+    x += vx * travel;
+    y += vy * travel;
+    if (blocks.some(block => block.alive && overlap(x, y, block))) break;
+    if (travel === 4) continue;
+    if (bounced || y >= FLOOR - .01) break;
+    elbow = { x, y };
+    bounced = true;
+    if (toX <= toY) vx *= -1;
+    if (toY <= toX) vy *= -1;
+  }
+  return { origin, elbow, end: { x, y } };
+}
+
+function launch() {
+  if (phase !== "aim" || paused) return;
+  audioReady();
+  pending = ammo;
+  combo = hitNotes = volleyPeak = shotClock = shotAge = 0;
+  landing = null;
+  setPhase("volley");
+  tone("triangle", 960, 155, .095, .13);
+  burst(gun, GUN_Y - 15, "#9dffdf", 13, 135);
+}
+function emitBall() {
+  const point = spawnPoint();
+  balls.push({ ...point, vx: Math.cos(angle) * BASE_SPEED, vy: Math.sin(angle) * BASE_SPEED, life: 0, path: [], trailTime: 0 });
+}
+function returnBall(ball) {
+  if (ball.returning) return;
+  if (landing === null) landing = clamp(ball.x, LEFT + 18, RIGHT - 18);
+  ball.returning = true;
+  ball.fromX = ball.x;
+  ball.fromY = ball.y;
+  ball.returnTime = 0;
+  ball.duration = clamp(.15 + Math.hypot(ball.x - landing, ball.y - GUN_Y) / 1550, .16, .65);
+}
+function recall() {
+  if (phase !== "volley" || paused) return;
+  pending = 0;
+  for (const ball of balls) returnBall(ball);
+  tone("sine", 520, 160, .24, .09);
+}
+function moveBall(ball, dt) {
+  if (ball.returning) {
+    ball.returnTime += dt;
+    const t = clamp(ball.returnTime / ball.duration, 0, 1);
+    const ease = 1 - (1 - t) ** 2;
+    ball.x = lerp(ball.fromX, landing, ease);
+    ball.y = lerp(ball.fromY, GUN_Y, ease) - Math.sin(t * Math.PI) * 16;
+    if (t >= 1) ball.done = true;
+    return;
+  }
+  ball.life += dt;
+  ball.x += ball.vx * dt;
+  ball.y += ball.vy * dt;
+  if (ball.y >= FLOOR || ball.life >= MAX_FLIGHT) {
+    ball.x = clamp(ball.x, LEFT + RADIUS, RIGHT - RADIUS);
+    ball.y = clamp(ball.y, TOP + RADIUS, FLOOR);
+    returnBall(ball);
+    return;
+  }
+  let wall = false;
+  if (ball.x < LEFT + RADIUS || ball.x > RIGHT - RADIUS) {
+    ball.x = clamp(ball.x, LEFT + RADIUS, RIGHT - RADIUS);
+    ball.vx = ball.x < W / 2 ? Math.abs(ball.vx) : -Math.abs(ball.vx);
+    wall = true;
+  }
+  if (ball.y < TOP + RADIUS) {
+    ball.y = TOP + RADIUS;
+    ball.vy = Math.abs(ball.vy);
+    wall = true;
+  }
+  if (wall) {
+    hitNotes++;
+    ricochet();
+  }
+  for (const block of blocks) {
+    if (!block.alive) continue;
+    const hit = overlap(ball.x, ball.y, block);
+    if (!hit) continue;
+    ball.x += hit.nx * (hit.depth + .04);
+    ball.y += hit.ny * (hit.depth + .04);
+    const approach = ball.vx * hit.nx + ball.vy * hit.ny;
+    if (approach >= 0) continue;
+    ball.vx -= 2 * approach * hit.nx;
+    ball.vy -= 2 * approach * hit.ny;
+    const bumper = block.type === "T" || block.type === "X";
+    const speed = Math.min(MAX_SPEED, Math.hypot(ball.vx, ball.vy) * (bumper ? 1.17 : 1));
+    const direction = Math.sign(ball.vy) || Math.sign(hit.ny) || 1;
+    // Keep shallow rebounds moving vertically while preserving speed and exit side.
+    ball.vy = direction * Math.max(Math.abs(ball.vy) / Math.hypot(ball.vx, ball.vy), .145) * speed;
+    ball.vx = Math.sign(ball.vx) * Math.sqrt(Math.max(0, speed * speed - ball.vy * ball.vy));
+    hitNotes++;
+    hurt(block, 1, ball.x, ball.y);
+    ricochet(bumper);
+  }
+  for (const pickup of pickups) {
+    if (pickup.alive && (pickup.x - ball.x) ** 2 + (pickup.y - ball.y) ** 2 < 27 ** 2) collect(pickup);
+  }
+}
+
+function addScore(points) {
+  score += points;
+  hudDirty = true;
+  if (score > best) {
+    best = score;
+    bestDirty = true;
+  }
+}
+function hurt(block, damage, x = block.x, y = block.y) {
+  if (!block.alive) return;
+  const actual = Math.min(block.hp, damage);
+  block.hp -= actual;
+  block.flash = 1;
+  combo++;
+  volleyPeak = Math.max(volleyPeak, combo);
+  addScore(actual * (8 + Math.min(combo, 40)));
+  const color = blockColor(block);
+  if (block.damageLabel?.life > .23) {
+    block.damageLabel.damage += actual;
+    block.damageLabel.text = "−" + block.damageLabel.damage;
+    block.damageLabel.life = block.damageLabel.ttl;
+  } else {
+    block.damageLabel = floatText(x, y - 10, "−" + actual, "#e5f7fa", 15);
+    block.damageLabel.damage = actual;
+  }
+  burst(x, y, color, 4, 90);
+  if (combo === 5 || combo === 12 || combo > 12 && combo % 10 === 0) {
+    floatText(x, y - 32, "×" + combo, "#ffbd7d", 30);
+    shake = Math.max(shake, combo >= 12 ? 5 : 3);
+    pulse = Math.max(pulse, .35);
+  }
+  if (block.hp === 0) {
+    block.alive = false;
+    addScore(block.type === "C" ? 175 : 65);
+    burst(block.x, block.y, color, 20, 230);
+    rings.push({ x: block.x, y: block.y, max: 65, color, life: .32, ttl: .32 });
+    if (block.type === "C") explosions.push({ x: block.x, y: block.y, wait: .072 });
+  }
+}
+function detonate(blast) {
+  const range = 136;
+  rings.push({ x: blast.x, y: blast.y, max: range, color: "#ff9d73", life: .54, ttl: .54 });
+  rings.push({ x: blast.x, y: blast.y, max: range * .72, color: "#ffe0af", life: .38, ttl: .38 });
+  burst(blast.x, blast.y, "#ff9f70", 34, 400);
+  floatText(blast.x, blast.y - 20, "CORE BURST", "#ffd0a1", 19);
+  shake = Math.max(shake, 9);
+  pulse = 1;
+  stop = Math.max(stop, .043);
+  boom();
+  for (const block of blocks) {
+    if (block.alive && (block.x - blast.x) ** 2 + (block.y - blast.y) ** 2 <= range ** 2) hurt(block, block.hp);
+  }
+}
+function collect(pickup) {
+  pickup.alive = false;
+  const { x, y, type } = pickup;
+  const color = type === "A" ? "#81ffd3" : "#91dcff";
+  burst(x, y, color, 18, 175);
+  rings.push({ x, y, max: 77, color, life: .41, ttl: .41 });
+  addScore(45);
+  if (type === "A") {
+    bonus++;
+    floatText(x, y - 15, "+1 BALL", color, 19);
+    tone("sine", 523, 523, .17, .18);
+    tone("sine", 784, 784, .21, .13, .07);
+  } else {
+    beams.push({ x, y, type, life: .44, ttl: .44 });
+    floatText(x, y - 15, type === "H" ? "ROW LASER" : "COLUMN LASER", color, 18);
+    shake = Math.max(shake, 5);
+    pulse = Math.max(pulse, .5);
+    tone("triangle", 880, 155, .31, .19);
+    for (const block of blocks) {
+      const inLane = type === "H" ? Math.abs(block.y - y) < 40 : Math.abs(block.x - x) < 40;
+      if (inLane && block.alive) hurt(block, Math.max(4, Math.ceil(block.maxHp * .48)));
+    }
+  }
+}
+function advanceWave() {
+  ammo += bonus;
+  bonus = 0;
+  gun = landing ?? gun;
+  blocks = blocks.filter(block => block.alive);
+  pickups = pickups.filter(pickup => pickup.alive && pickup.y + ROW < DANGER);
+  dropTime = 0;
+  setPhase("drop");
+}
+function finishRun() {
+  setPhase("over");
+  modal("over");
+  $("play").focus();
+  tone("triangle", 180, 59, .52, .23);
+}
+function completeDrop() {
+  wave++;
+  nextRow();
+  setPhase("aim");
+  if (volleyPeak >= 5) floatText(gun, FLOOR - 28, "VOLLEY ×" + volleyPeak, "#ffbd7d", 19);
+}
+
+function tick(dt) {
+  if (phase === "volley") {
+    shotAge += dt;
+    shotClock -= dt;
+    if (pending && shotClock <= 0) {
+      emitBall();
+      pending--;
+      shotClock += Math.min(.082, 1.6 / ammo);
+    }
+    for (const ball of balls) {
+      moveBall(ball, dt);
+      ball.trailTime += dt;
+      if (ball.trailTime >= 1 / 75) {
+        ball.trailTime -= 1 / 75;
+        ball.path.push({ x: ball.x, y: ball.y });
+        if (ball.path.length > 10) ball.path.shift();
+      }
+    }
+    for (let i = balls.length - 1; i >= 0; i--) {
+      if (balls[i].done) balls.splice(i, 1);
+    }
+    // Process a snapshot so a neighboring core gets its own visible detonation.
+    const queued = explosions.length;
+    for (let i = queued - 1; i >= 0; i--) {
+      const blast = explosions[i];
+      blast.wait -= dt;
+      if (blast.wait <= 0) {
+        explosions.splice(i, 1);
+        detonate(blast);
+      }
+    }
+    if (!pending && !balls.length && !explosions.length && shotAge > .15) advanceWave();
+  } else if (phase === "drop") {
+    const previous = clamp(dropTime / .34, 0, 1);
+    dropTime += dt;
+    const current = clamp(dropTime / .34, 0, 1);
+    const ease = t => t * t * (3 - 2 * t);
+    const step = ROW * (ease(current) - ease(previous));
+    for (const block of blocks) block.y += step;
+    for (const pickup of pickups) pickup.y += step;
+    if (blocks.some(block => block.y + block.bottom >= DANGER)) finishRun();
+    else if (current >= 1) completeDrop();
+  }
+}
+
+function blockColor(block) {
+  if (block.type === "C") return "#ff9378";
+  if (block.type === "T" || block.type === "X") return "#b4a0ff";
+  const hpColor = Math.min(PALETTE.length - 1, Math.floor(block.hp / 3));
+  return PALETTE[hpColor];
+}
+function burst(x, y, color, count, force) {
+  for (let i = 0; i < count; i++) {
+    const direction = rng() * Math.PI * 2;
+    const speed = force * (.18 + .82 * rng());
+    const life = .19 + rng() * .52;
+    particles.push({
+      x, y, vx: Math.cos(direction) * speed, vy: Math.sin(direction) * speed,
+      spin: (rng() - .5) * 18, angle: direction, color,
+      size: (1.1 + rng() * 4.7) * (count >= 20 ? 1.3 : 1), life, ttl: life
+    });
+  }
+  if (particles.length > 700) particles.splice(0, particles.length - 700);
+}
+function floatText(x, y, text, color, size) {
+  const life = size >= 18 ? .85 : .49;
+  const popup = { x: clamp(x, 58, W - 58), y: Math.max(43, y), text, color, size, life, ttl: life };
+  popups.push(popup);
+  if (popups.length > 95) popups.shift().life = 0;
+  return popup;
+}
+function updateVisuals(dt) {
+  shake = Math.max(0, shake - dt * 30);
+  pulse = Math.max(0, pulse - dt * 2.45);
+  for (const block of blocks) block.flash = Math.max(0, block.flash - dt * 5.2);
+  for (const item of particles) {
+    item.x += item.vx * dt;
+    item.y += item.vy * dt;
+    item.vy += 220 * dt;
+    item.angle += item.spin * dt;
+  }
+  for (const item of popups) item.y -= dt * (item.size >= 18 ? 48 : 68);
+  for (const list of [particles, popups, rings, beams]) {
+    for (let i = list.length - 1; i >= 0; i--) {
+      list[i].life -= dt;
+      if (list[i].life <= 0) list.splice(i, 1);
+    }
+  }
+}
+
+function pathShape(graphics, shape, x = 0, y = 0, scale = 1) {
+  graphics.beginPath();
+  graphics.moveTo(x + shape[0].x * scale, y + shape[0].y * scale);
+  for (let i = 1; i < shape.length; i++) graphics.lineTo(x + shape[i].x * scale, y + shape[i].y * scale);
+  graphics.closePath();
+}
+function circle(graphics, x, y, radius) {
+  graphics.beginPath();
+  graphics.arc(x, y, radius, 0, Math.PI * 2);
+}
+function line(graphics, x1, y1, x2, y2) {
+  graphics.beginPath();
+  graphics.moveTo(x1, y1);
+  graphics.lineTo(x2, y2);
+  graphics.stroke();
+}
+function label(graphics, value, x, y, size, color, align = "center") {
+  graphics.fillStyle = color;
+  graphics.font = "700 " + size + "px Consolas, monospace";
+  graphics.textAlign = align;
+  graphics.textBaseline = "middle";
+  graphics.fillText(value, x, y);
+}
+
+function buildBackdrop() {
+  const base = document.createElement("canvas");
+  base.width = W;
+  base.height = H;
+  const g = base.getContext("2d");
+  const tint = g.createLinearGradient(0, 0, 0, H);
+  tint.addColorStop(0, "#102331");
+  tint.addColorStop(.51, "#101c2a");
+  tint.addColorStop(1, "#101824");
+  g.fillStyle = tint;
+  g.fillRect(0, 0, W, H);
+  const pool = g.createRadialGradient(W / 2, 370, 30, W / 2, 370, 570);
+  pool.addColorStop(0, "#31515a67");
+  pool.addColorStop(.57, "#24445432");
+  pool.addColorStop(1, "#08101990");
+  g.fillStyle = pool;
+  g.fillRect(0, 0, W, H);
+
+  g.strokeStyle = "#94c3ce13";
+  g.lineWidth = 1;
+  for (let x = 23.5; x < RIGHT; x += 53) line(g, x, TOP, x, FLOOR);
+  for (let y = TOP + 4.5; y < FLOOR; y += 43) line(g, LEFT, y, RIGHT, y);
+  g.strokeStyle = "#527a8640";
+  for (let x = 76; x < RIGHT; x += 106) {
+    for (let y = 74; y < DANGER; y += ROW) {
+      line(g, x - 3, y, x + 3, y);
+      line(g, x, y - 3, x, y + 3);
+    }
+  }
+  g.save();
+  g.translate(500, 399);
+  g.strokeStyle = "#76b0b222";
+  for (const distance of [119, 167, 224]) {
+    g.setLineDash(distance === 167 ? [2, 7] : []);
+    circle(g, 0, 0, distance);
+    g.stroke();
+  }
+  g.setLineDash([]);
+  g.rotate(Math.PI / 4);
+  g.strokeRect(-79, -79, 158, 158);
+  g.restore();
+
+  const rails = g.createLinearGradient(0, TOP, 0, FLOOR);
+  rails.addColorStop(0, "#1a3842");
+  rails.addColorStop(.54, "#1e333f");
+  rails.addColorStop(1, "#35535a");
+  g.fillStyle = rails;
+  g.fillRect(0, TOP, LEFT, FLOOR - TOP);
+  g.fillRect(RIGHT, TOP, W - RIGHT, FLOOR - TOP);
+  g.strokeStyle = "#77a7ad59";
+  line(g, LEFT + .5, TOP, LEFT + .5, FLOOR);
+  line(g, RIGHT - .5, TOP, RIGHT - .5, FLOOR);
+  for (let y = 48; y < FLOOR; y += 44) {
+    line(g, LEFT - (y % 88 === 48 ? 11 : 6), y, LEFT, y);
+    line(g, RIGHT, y, RIGHT + (y % 88 === 48 ? 11 : 6), y);
+  }
+  g.fillStyle = "#121f29";
+  g.fillRect(0, 0, W, TOP);
+  line(g, 0, TOP + .5, W, TOP + .5);
+  for (let i = 0; i < 9; i++) label(g, String.fromCharCode(65 + i), 76 + 106 * i, 13, 11, "#8daab1");
+  g.fillStyle = "#14242f";
+  g.fillRect(0, FLOOR, W, H - FLOOR);
+  line(g, 0, FLOOR + .5, W, FLOOR + .5);
+  for (let x = LEFT; x < RIGHT; x += 14) line(g, x, FLOOR + 2, x, FLOOR + (x % 28 === LEFT ? 10 : 6));
+
+  const warning = g.createLinearGradient(0, DANGER - 25, 0, DANGER + 18);
+  warning.addColorStop(0, "#ff665a00");
+  warning.addColorStop(.62, "#ff665a36");
+  warning.addColorStop(1, "#ff665a00");
+  g.fillStyle = warning;
+  g.fillRect(LEFT, DANGER - 25, W - LEFT * 2, 43);
+  g.strokeStyle = "#ff817bbb";
+  g.setLineDash([9, 6]);
+  line(g, LEFT, DANGER + .5, RIGHT, DANGER + .5);
+  g.setLineDash([]);
+  for (const x of [LEFT + 58, RIGHT - 58]) {
+    g.fillStyle = "#34252e";
+    g.fillRect(x - 43, DANGER - 10, 86, 20);
+    label(g, "BREACH", x, DANGER + .5, 11, "#ffb0ac");
+  }
+  return base;
+}
+$("field").style.backgroundImage = "url(" + buildBackdrop().toDataURL() + ")";
+
+const blockSprites = new Map();
+const SPRITE_SIZE = 94;
+function buildBlockSprite(block) {
+  const { shape, type, hp, maxHp } = block;
+  const sprite = document.createElement("canvas");
+  sprite.width = sprite.height = SPRITE_SIZE;
+  const ctx = sprite.getContext("2d");
+  ctx.translate(SPRITE_SIZE / 2, SPRITE_SIZE / 2);
+  const color = blockColor(block);
+  const armored = type === "T" || type === "X";
+  const flip = type === "X" ? 1 : -1;
+  ctx.strokeStyle = color + "36";
+  ctx.lineWidth = 3;
+  pathShape(ctx, shape, 0, 1, 1.12);
+  ctx.stroke();
+
+  const tint = ctx.createLinearGradient(-24, -45, 28, 42);
+  tint.addColorStop(0, color + "65");
+  tint.addColorStop(.43, color + "35");
+  tint.addColorStop(1, color + "12");
+  pathShape(ctx, shape);
+  ctx.fillStyle = "#111f2b";
+  ctx.fill();
+  ctx.fillStyle = tint;
+  ctx.fill();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  pathShape(ctx, shape, 0, 0, .83);
+  ctx.strokeStyle = color + "40";
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  ctx.save();
+  pathShape(ctx, shape);
+  ctx.clip();
+  ctx.fillStyle = color + "12";
+  ctx.fillRect(-41, -38, 82, 21);
+  ctx.strokeStyle = color + "27";
+  for (let x = -76; x < 42; x += 9) line(ctx, x, 38, x + 34, 11);
+  ctx.restore();
+
+  if (type === "C") {
+    ctx.strokeStyle = color + "65";
+    ctx.beginPath();
+    for (const [px, py] of [[0, -23], [23, 0], [0, 23], [-23, 0]]) ctx.lineTo(px, py);
+    ctx.closePath();
+    ctx.stroke();
+    label(ctx, "CORE", 0, -27, 8, "#ffae91");
+  }
+  if (armored) {
+    ctx.strokeStyle = "#dfd9ff";
+    ctx.lineWidth = 2.3;
+    line(ctx, flip < 0 ? -35 : 35, -35, flip < 0 ? 35 : -35, 35);
+  }
+  const labelX = armored ? flip * 14 : 0;
+  const labelY = armored ? 15 : type === "C" ? 1 : -2;
+  label(ctx, hp, labelX, labelY, armored ? 19 : 23, "#f2fbff");
+  ctx.fillStyle = "#071319b0";
+  ctx.fillRect(labelX - 18, armored ? 27 : 21, 36, 3);
+  ctx.fillStyle = color;
+  ctx.fillRect(labelX - 18, armored ? 27 : 21, 36 * hp / maxHp, 3);
+  return sprite;
+}
+function drawBlock(block) {
+  const { x, y, shape, flash, type, hp, maxHp } = block;
+  const key = type + "/" + hp + "/" + maxHp;
+  let sprite = blockSprites.get(key);
+  if (!sprite) {
+    sprite = buildBlockSprite(block);
+    if (blockSprites.size >= 180) blockSprites.delete(blockSprites.keys().next().value);
+    blockSprites.set(key, sprite);
+  }
+  ctx.drawImage(sprite, x - SPRITE_SIZE / 2, y - SPRITE_SIZE / 2);
+  if (flash > 0) {
+    pathShape(ctx, shape, x, y);
+    ctx.fillStyle = "rgba(240,255,255," + (flash * .3) + ")";
+    ctx.fill();
+  }
+}
+function drawPickup(pickup, time) {
+  const { x, y, type, seed } = pickup;
+  const hue = type === "A" ? "#84ffcf" : "#91dcff";
+  const beat = Math.sin(time * 3.2 + seed) * (reducedMotion.matches ? 0 : 1);
+  const glow = ctx.createRadialGradient(x, y, 5, x, y, 37 + beat * 3);
+  glow.addColorStop(0, hue + "76");
+  glow.addColorStop(1, hue + "00");
+  circle(ctx, x, y, 40);
+  ctx.fillStyle = glow;
+  ctx.fill();
+  circle(ctx, x, y, 19.5);
+  ctx.fillStyle = "#132b37";
+  ctx.fill();
+  ctx.strokeStyle = hue;
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+  circle(ctx, x, y, 24 + beat * 2);
+  ctx.strokeStyle = hue + "47";
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  label(ctx, type === "A" ? "+" : type === "H" ? "═" : "║", x, y - .5, 24, hue);
+}
+function drawAim() {
+  trajectory ??= aimPath();
+  const { origin, elbow, end } = trajectory;
+  ctx.lineCap = "round";
+  ctx.lineWidth = 3;
+  ctx.setLineDash([1, 9]);
+  ctx.strokeStyle = "#c5ffe8e5";
+  line(ctx, origin.x, origin.y, (elbow ?? end).x, (elbow ?? end).y);
+  if (elbow) {
+    ctx.strokeStyle = "#66e4fbc2";
+    line(ctx, elbow.x, elbow.y, end.x, end.y);
+  }
+  ctx.setLineDash([]);
+  ctx.lineCap = "butt";
+  for (const point of elbow ? [elbow, end] : [end]) {
+    ctx.strokeStyle = point === elbow ? "#a3f4ff" : "#94fcd4";
+    ctx.lineWidth = 1.5;
+    circle(ctx, point.x, point.y, point === elbow ? 8 : 10);
+    ctx.stroke();
+  }
+}
+function drawLauncher() {
+  if (landing !== null && phase === "volley") {
+    ctx.strokeStyle = "#92f2ffd0";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(landing - 11, FLOOR - 3, 22, 7);
+  }
+  ctx.save();
+  ctx.translate(gun, GUN_Y);
+  ctx.fillStyle = "#1f3a43";
+  ctx.strokeStyle = "#78f6ca";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(-44, 13); ctx.lineTo(-29, -4); ctx.lineTo(29, -4); ctx.lineTo(44, 13);
+  ctx.closePath();
+  ctx.fill(); ctx.stroke();
+  ctx.rotate(angle);
+  const gradient = ctx.createLinearGradient(0, -10, 0, 10);
+  gradient.addColorStop(0, "#6aafac");
+  gradient.addColorStop(.47, "#28434f");
+  gradient.addColorStop(1, "#17242e");
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, -10, 29, 20);
+  ctx.strokeStyle = "#87e8d0";
+  ctx.strokeRect(0, -10, 29, 20);
+  ctx.fillStyle = "#a9ffdc";
+  ctx.fillRect(26, -8, 4, 16);
+  circle(ctx, 0, 0, 12);
+  ctx.fillStyle = "#1a383d"; ctx.fill();
+  ctx.strokeStyle = "#88e8ca"; ctx.stroke();
+  circle(ctx, 0, 0, 4);
+  ctx.fillStyle = "#c2ffe5"; ctx.fill();
+  ctx.restore();
+  label(ctx, phase === "volley" ? String(balls.length + pending) + " IN PLAY" : digits(ammo + bonus) + " BALLS", clamp(gun, 43, W - 43), H - 18, 12, "#9ef6da");
+}
+
+function drawBalls() {
+  ctx.lineCap = "round";
+  for (const ball of balls) {
+    const shade = ball.returning ? "#8ae2ff" : "#76f3cd";
+    if (ball.path.length) {
+      const start = ball.path[0];
+      const streak = ctx.createLinearGradient(start.x, start.y, ball.x, ball.y);
+      streak.addColorStop(0, shade + "08");
+      streak.addColorStop(1, shade + "a5");
+      ctx.strokeStyle = streak;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(start.x, start.y);
+      for (const point of ball.path) ctx.lineTo(point.x, point.y);
+      ctx.lineTo(ball.x, ball.y);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = .15;
+    circle(ctx, ball.x, ball.y, RADIUS * 2.7);
+    ctx.fillStyle = shade;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    circle(ctx, ball.x, ball.y, RADIUS);
+    ctx.fill();
+    circle(ctx, ball.x, ball.y, RADIUS * .61);
+    ctx.fillStyle = "#e4fff5";
+    ctx.fill();
+  }
+  ctx.lineCap = "butt";
+}
+function drawEffects() {
+  for (const ring of rings) {
+    const t = 1 - ring.life / ring.ttl;
+    const radius = 10 + (ring.max - 10) * (1 - (1 - t) ** 2);
+    ctx.globalAlpha = (1 - t) ** 1.5;
+    ctx.lineWidth = (1 - t) * 6 + 1;
+    ctx.strokeStyle = ring.color;
+    circle(ctx, ring.x, ring.y, radius);
+    ctx.stroke();
+  }
+  for (const beam of beams) {
+    const strength = beam.life / beam.ttl;
+    const points = beam.type === "H" ? [LEFT, beam.y, RIGHT, beam.y] : [beam.x, TOP, beam.x, FLOOR];
+    for (const [width, opacity, color] of [[47, .12, "#62caff"], [20, .27, "#76dfff"], [7, .8, "#a0efff"], [2, 1, "#efffff"]]) {
+      ctx.lineWidth = Math.max(1, width * strength);
+      ctx.globalAlpha = opacity * strength;
+      ctx.strokeStyle = color;
+      line(ctx, ...points);
+    }
+  }
+  for (const particle of particles) {
+    ctx.save();
+    ctx.translate(particle.x, particle.y);
+    ctx.rotate(particle.angle);
+    ctx.globalAlpha = particle.life / particle.ttl;
+    ctx.fillStyle = particle.color;
+    ctx.fillRect(-particle.size / 2, -particle.size / 2, particle.size * 1.5, particle.size * .62);
+    ctx.restore();
+  }
+  for (const popup of popups) {
+    ctx.globalAlpha = Math.min(1, popup.life / popup.ttl * 1.8);
+    ctx.font = "700 " + popup.size + "px Consolas, monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#10202be5";
+    ctx.strokeText(popup.text, popup.x, popup.y);
+    ctx.fillStyle = popup.color;
+    ctx.fillText(popup.text, popup.x, popup.y);
+  }
+  ctx.globalAlpha = 1;
+}
+function draw(time) {
+  ctx.clearRect(0, 0, W, H);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(LEFT, TOP, RIGHT - LEFT, H - TOP);
+  ctx.clip();
+  if (shake > 0 && !reducedMotion.matches) {
+    ctx.translate(Math.sin(time * 97) * shake, Math.cos(time * 109) * shake * .58);
+  }
+  const glow = String(pulse * .16 * (reducedMotion.matches ? .4 : 1));
+  if (fieldPulse.style.opacity !== glow) fieldPulse.style.opacity = glow;
+  for (const block of blocks) if (block.alive) drawBlock(block);
+  for (const pickup of pickups) if (pickup.alive) drawPickup(pickup, time);
+  if (!paused && (phase === "aim" || phase === "start")) drawAim();
+  drawLauncher();
+  drawBalls();
+  drawEffects();
+  ctx.restore();
+}
+function frame(now) {
+  const dt = lastTime === undefined ? 0 : clamp((now - lastTime) / 1000, 0, .045);
+  lastTime = now;
+  const active = !paused;
+  if (active) {
+    heldTime += dt;
+    updateVisuals(dt);
+    if (stop > 0) {
+      stop = Math.max(0, stop - dt);
+    } else {
+      accumulator += dt * (doubled ? 2 : 1);
+      while (accumulator >= STEP) {
+        accumulator -= STEP;
+        tick(STEP);
+        if (stop > 0) {
+          accumulator = 0;
+          break;
+        }
+      }
+    }
+  }
+  if (hudDirty) updateHud();
+  saveBest();
+  draw(heldTime);
+  requestAnimationFrame(frame);
+}
+
+function saveBest() {
+  if (!bestDirty) return;
+  bestDirty = false;
+  storeValue(".best", best);
+}
+addEventListener("pagehide", saveBest);
+
+function aimAt(event) {
+  if (phase !== "aim" || paused) return;
+  const box = canvas.getBoundingClientRect();
+  const x = (event.clientX - box.left) * W / box.width;
+  const y = (event.clientY - box.top) * H / box.height;
+  angle = clamp(Math.atan2(Math.min(-1, y - GUN_Y), x - gun), -Math.PI + .16, -.16);
+  trajectory = null;
+}
+canvas.addEventListener("pointermove", aimAt);
+canvas.addEventListener("pointerdown", event => {
+  if (!event.isPrimary || event.button !== 0) return;
+  aimAt(event);
+  launch();
+});
+$("play").addEventListener("click", () => paused ? togglePause() : start());
+$("pause").addEventListener("click", togglePause);
+$("speed").addEventListener("click", toggleSpeed);
+$("recall").addEventListener("click", recall);
+$("mute").addEventListener("click", toggleMute);
+addEventListener("keydown", event => {
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  const { code } = event;
+  if (code === "Enter" && (phase === "start" || phase === "over" || paused) &&
+      (document.activeElement?.tagName !== "BUTTON" || document.activeElement === $("play"))) {
+    event.preventDefault();
+    if (!event.repeat) paused ? togglePause() : start();
+  } else if (code === "ArrowLeft" || code === "ArrowRight") {
+    if (phase !== "aim" || paused) return;
+    event.preventDefault();
+    angle = clamp(angle + (code === "ArrowLeft" ? -.048 : .048), -Math.PI + .16, -.16);
+    trajectory = null;
+  } else if (!event.repeat) {
+    if (code === "Space" && document.activeElement?.tagName !== "BUTTON") {
+      event.preventDefault();
+      launch();
+    }
+    if (code === "Escape" || code === "KeyP") togglePause();
+    if (code === "KeyF") toggleSpeed();
+    if (code === "KeyR") recall();
+    if (code === "KeyM") toggleMute();
+  }
+});
+
+reset(true);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
+
+
